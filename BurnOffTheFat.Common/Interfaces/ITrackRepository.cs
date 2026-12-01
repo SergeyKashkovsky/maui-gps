@@ -1,4 +1,5 @@
-﻿using BurnOffTheFat.Common.Models.Dto;
+﻿using BurnOffTheFat.Common.Enums;
+using BurnOffTheFat.Common.Models.Dto;
 
 namespace BurnOffTheFat.Common.Interfaces;
 /// <summary>
@@ -12,7 +13,7 @@ public interface ITrackRepository
     /// <param name="userId"></param>
     /// <param name="title"></param>
     /// <returns></returns>
-    Task<Track> CreateTrackAsync(Guid userId, string title);
+    Task<Track> CreateTrackAsync(Guid userId, string title, SpeedMode speedMode);
     /// <summary>
     /// Добавление пакета точек
     /// </summary>

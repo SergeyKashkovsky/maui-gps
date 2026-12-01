@@ -13,7 +13,15 @@ public class TrainingCardTemplateSelector : DataTemplateSelector
     /// </summary>
     public DataTemplate? RunningTemplate { get; set; }
     /// <summary>
-    /// Шаблон для остальных тренировок TODO: разбить по тренировкам
+    /// Шаблон для авто/мото
+    /// </summary>
+    public DataTemplate? MotoTemplate { get; set; }
+    /// <summary>
+    /// Шаблон для вело
+    /// </summary>
+    public DataTemplate? CyclingTemplate { get; set; }
+    /// <summary>
+    /// Шаблон для ходьбы и остальных тренировок
     /// </summary>
     public DataTemplate? DefaultTemplate { get; set; }
     /// <summary>
@@ -26,9 +34,14 @@ public class TrainingCardTemplateSelector : DataTemplateSelector
     {
         if (item is TrainingCardModel card)
         {
-            return card.TrainingType == SpeedMode.Running
-                ? RunningTemplate
-                : DefaultTemplate;
+            return card.TrainingType switch
+            {
+                SpeedMode.Walking => DefaultTemplate,
+                SpeedMode.Running => RunningTemplate,
+                SpeedMode.Cycling => CyclingTemplate,
+                SpeedMode.Motorized => MotoTemplate,
+                _ => DefaultTemplate,
+            };
         }
         return DefaultTemplate;
     }

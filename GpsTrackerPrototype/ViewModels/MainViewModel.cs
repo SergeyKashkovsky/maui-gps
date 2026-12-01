@@ -6,6 +6,7 @@ using BurnOffTheFat.Core.Models;
 using BurnOffTheFat.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 
 namespace GpsTrackerPrototype.ViewModels;
@@ -19,6 +20,7 @@ public partial class MainViewModel : ObservableObject
     private readonly TrackRecordingCoordinator _coordinator;
     private readonly IGpsLocationService _gpsService;
     private readonly ITrackRepository _trackRepository;
+    private readonly ILogger<MainViewModel> _logger;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSetDefaultModeVisible))]
@@ -27,12 +29,15 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(CurrentUserService userService,
         TrackRecordingCoordinator coordinator,
         IGpsLocationService gpsService,
-        ITrackRepository trackRepository)
+        ITrackRepository trackRepository,
+        ILogger<MainViewModel> logger)
     {
         _userService = userService;
         _coordinator = coordinator;
         _gpsService = gpsService;
         _trackRepository = trackRepository;
+        _logger = logger;
+
     }
 
     /// <summary>
@@ -95,6 +100,8 @@ public partial class MainViewModel : ObservableObject
         if (CurrentProfile == null) return;
 
         var itemsFromDb = await _trackRepository.GetUserTracksAsync(CurrentProfile.Id);
+        if(itemsFromDb.Count > 0)
+            _logger.LogDebug("Из БД получены треки {@items}", itemsFromDb);
 
         Trainings.Clear();
         foreach (var item in itemsFromDb)

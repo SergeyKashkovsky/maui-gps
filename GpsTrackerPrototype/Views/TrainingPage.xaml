@@ -3,7 +3,8 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             xmlns:vm="clr-namespace:GpsTrackerPrototype.ViewModels"
             x:Class="GpsTrackerPrototype.Views.TrainingPage"
-            Title="Тренировка">
+            x:DataType="vm:TrainingViewModel"
+             Title="{Binding CurrentSpeedMode, Converter={StaticResource SpeedModeToDisplay}, StringFormat='Тренировка: {0}'}">
 
     <Grid RowDefinitions="*,Auto">
 

@@ -1,4 +1,5 @@
-﻿using BurnOffTheFat.Common.Interfaces;
+﻿using BurnOffTheFat.Common.Enums;
+using BurnOffTheFat.Common.Interfaces;
 using BurnOffTheFat.Common.Models.Dto;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,7 +17,7 @@ public class SqliteTrackRepository : ITrackRepository
         _contextFactory = contextFactory;
     }
     /// <inheritdoc/>
-    public async Task<Track> CreateTrackAsync(Guid userId, string title)
+    public async Task<Track> CreateTrackAsync(Guid userId, string title, SpeedMode speedMode)
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         var track = new Track
@@ -24,7 +25,8 @@ public class SqliteTrackRepository : ITrackRepository
             UserId = userId,
             Title = title,
             StartTime = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
+            UpdatedAt = DateTime.UtcNow,
+            SpeedMode = speedMode
         };
         db.Tracks.Add(track);
         await db.SaveChangesAsync();

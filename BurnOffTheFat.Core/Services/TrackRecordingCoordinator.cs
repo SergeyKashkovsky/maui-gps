@@ -63,8 +63,9 @@ public class TrackRecordingCoordinator : IDisposable
         if (!started) return false;
 
         // 3. Создаем заголовок трека в БД
-        var track = await _trackRepository.CreateTrackAsync(user.Id, trackTitle);
+        var track = await _trackRepository.CreateTrackAsync(user.Id, trackTitle, speedMode);
         _currentTrackId = track.Id;
+        _logger.LogDebug("Создан трек: {@track}", track);
 
         await _bufferLock.WaitAsync();
         try { _pointBuffer.Clear(); }
