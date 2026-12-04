@@ -57,10 +57,6 @@
                             <Label Text="Дистанция" FontSize="12" TextColor="Gray" />
                             <Label Text="{Binding FormattedDistance}" FontAttributes="Bold" />
                         </VerticalStackLayout>
-                        <VerticalStackLayout Grid.Column="2">
-                            <Label Text="Ср. темп" FontSize="12" TextColor="Gray" />
-                            <Label Text="{Binding AveragePace}" FontAttributes="Bold" />
-                        </VerticalStackLayout>
                     </Grid>
                 </VerticalStackLayout>
             </Border>
@@ -141,13 +137,13 @@
             <CollectionView.Header>
                 <VerticalStackLayout Spacing="4" Margin="0,0,0,15">
                     <Label Text="Версия 1.0" 
-                   FontSize="10" 
-                   TextColor="Gray" />
+                       FontSize="10" 
+                       TextColor="Gray" />
 
                     <Label Text="Тренировки" 
-                   FontSize="24" 
-                   FontAttributes="Bold" 
-                   Margin="0,4,0,0" />
+                       FontSize="24" 
+                       FontAttributes="Bold" 
+                       Margin="0,4,0,0" />
                 </VerticalStackLayout>
             </CollectionView.Header>
 

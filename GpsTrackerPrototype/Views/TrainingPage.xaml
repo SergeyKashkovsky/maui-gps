@@ -8,14 +8,41 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <VerticalStackLayout Padding="30" Spacing="20"
-                     HorizontalOptions="Center" VerticalOptions="Center">
-            <!--Интерфейс трека-->
-            <Label Text="{Binding CurrentSpeedKmHText}" FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
-            <Label Text="{Binding TotalDistanceMText}" FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
-            <Label Text="{Binding GpsAccuracyText}" FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center"/>
-            <Label Text="{Binding RecordedPointsText}" FontSize="10" HorizontalOptions="Center" HorizontalTextAlignment="Start"/>
-        </VerticalStackLayout>
+        <Grid Grid.Row="0" RowDefinitions="Auto,*" Padding="16">
+
+            <VerticalStackLayout Grid.Row="0"
+                             Spacing="4"
+                             HorizontalOptions="Start"
+                             VerticalOptions="Start">
+                <!--Интерфейс трека-->
+                <Label Text="{Binding GpsAccuracyText}" FontSize="9" HorizontalOptions="Start"/>
+                <Label Text="{Binding RecordedPointsText}" FontSize="9" HorizontalOptions="Start"/>
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Row="1"
+                             Spacing="16"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Fill">
+                <Label Text="{Binding ElapsedTime}"
+                   FontSize="73"
+                   LineBreakMode="NoWrap"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Center"/> 
+                <Label Text="{Binding TotalDistanceMText}"
+                    FontSize="43"
+                    LineBreakMode="NoWrap"
+                    FontAttributes="Bold"
+                    HorizontalOptions="Fill"
+                    HorizontalTextAlignment="Center"/>
+                <Label Text="{Binding CurrentPaceText}"
+                   FontSize="23"
+                   LineBreakMode="NoWrap"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Center"/>
+
+               
+            </VerticalStackLayout>
+        </Grid>
 
         <!-- Фиксированный футер -->
         <Border Grid.Row="1"

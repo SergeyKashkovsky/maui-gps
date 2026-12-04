@@ -21,22 +21,9 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
     private IDispatcherTimer? _uiTimer;
     private DateTime _startTime;
 
-    [ObservableProperty]
-    private bool _isRecording;
-
-    [ObservableProperty]
-    private double _distanceMeters;
-
-    [ObservableProperty]
-    private double _currentSpeedKmH;
-
-    [ObservableProperty]
-    private double _totalAscentM;
-    [ObservableProperty]
-    private double _totalDescentM;
-
-    [ObservableProperty]
-    private TimeSpan _elapsedTime;
+    
+    
+    private TimeSpan _elapsedTimeSpan;
     /// <summary>
     /// Текущий режим тренировки
     /// </summary>
@@ -103,22 +90,54 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
         if (_uiTimer != null)
         {
             _uiTimer.Interval = TimeSpan.FromSeconds(1);
-            _uiTimer.Tick += (s, e) => ElapsedTime = DateTime.UtcNow - _startTime;
+            _uiTimer.Tick += TimerCallBack;//(s, e) => _elapsedTimeSpan = DateTime.UtcNow - _startTime;
             _uiTimer.Start();
         }
     }
 
+    /// <summary>
+    /// Коллбек таймера для отображения времени тренировки
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    private void TimerCallBack(object? sender, EventArgs e)
+    {
+        _elapsedTimeSpan = DateTime.UtcNow - _startTime;
+        ElapsedTime = _elapsedTimeSpan.ToString(@"hh\:mm\:ss");
+    }
+
     #region Свойства для отображения
+    [ObservableProperty]
+    private bool _isRecording;
+
+    [ObservableProperty]
+    private double _distanceMeters;
+
+    [ObservableProperty]
+    private double _currentSpeedKmH;
+
+    [ObservableProperty]
+    private double _totalAscentM;
+    [ObservableProperty]
+    private double _totalDescentM;
+
+    [ObservableProperty]
+    private string _elapsedTime = "00:00:00";
     /// <summary>
     /// Текущая скорость
     /// </summary>
     [ObservableProperty]
-    private string _currentSpeedKmHText;
+    private string _currentSpeedKmHText = "Скорость: 0 км/ч";
+    /// <summary>
+    /// Текущий темп
+    /// </summary>
+    [ObservableProperty]
+    private string _currentPaceText = "Темп: - мин/км";
     /// <summary>
     /// Расстояние
     /// </summary>
     [ObservableProperty]
-    private string _totalDistanceMText;
+    private string _totalDistanceMText = "Путь: 0 м";
     /// <summary>
     /// Точность GPS
     /// </summary>
@@ -126,6 +145,8 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
     private string _gpsAccuracyText = "Погрешность GPS: Определение...";
     [ObservableProperty]
     private string _recordedPointsText = "Записано точек: 0";
+
+    
     #endregion
 
     /// <summary>
@@ -145,9 +166,10 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
         
         GpsAccuracyText = $"Погрешность GPS: {e.Location.Accuracy:F0} м";
         var currentSpeedKmH = (e.Location.Speed.HasValue ? e.Location.Speed.Value : 0) * 3.6;
-        var currentPaseHKmText = PaceFormatter.Format(currentSpeedKmH);
-        CurrentSpeedKmHText = $"Текущая скорость {currentSpeedKmH:F2} км/ч, темп: {currentPaseHKmText}";
-        TotalDistanceMText = $"Пройденный путь: {e.TotalDistanceM}м";
+        var currentPaseMinKmText = PaceFormatter.Format(currentSpeedKmH);
+        CurrentSpeedKmHText = $"Скорость {currentSpeedKmH:F2} км/ч";
+        CurrentPaceText = $"Темп: {currentPaseMinKmText} мин/км";
+        TotalDistanceMText = $"Путь: {e.TotalDistanceM} м";
         RecordedPointsText = $"Записано точек: {e.PointCount}";
     }
 

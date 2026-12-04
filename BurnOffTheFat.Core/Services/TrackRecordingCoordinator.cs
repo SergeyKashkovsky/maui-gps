@@ -150,10 +150,19 @@ public class TrackRecordingCoordinator : IDisposable
             _bufferLock.Release();
         }
 
-        await _trackRepository.FinishTrackAsync(
+        try
+        {
+            await _trackRepository.FinishTrackAsync(
             trackId,
             _gpsService.TotalDistance,
             _durationTimer.Elapsed);
+        }
+        catch (Exception ex) 
+        {
+            _logger.LogError(ex, "Ошибка сохранения трека");
+            await Shell.Current.DisplayAlertAsync("Ошибка сохранения трека", ex.Message, "ОК");
+        }
+        
 
         var fileName = $"track_{DateTime.Now:yyyyMMdd_HHmmss}";
         var filePath = FileSystemUtils.GetApllicationPublicDirectory();
