@@ -29,11 +29,13 @@ public interface ITrackRepository
     /// <returns></returns>
     Task FinishTrackAsync(Guid trackId, double totalDistance, TimeSpan duration);
     /// <summary>
-    /// Получение трека пользователя
+    /// Получение треков пользователя
     /// </summary>
     /// <param name="userId"></param>
+    /// <param name="from"></param>
+    /// <param name="to"></param>
     /// <returns></returns>
-    Task<List<Track>> GetUserTracksAsync(Guid userId);
+    Task<List<Track>> GetUserTracksAsync(Guid userId, DateTime from, DateTime to);
     /// <summary>
     /// Получение трека с точками
     /// </summary>

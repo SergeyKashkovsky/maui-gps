@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
+using static Android.InputMethodServices.Keyboard;
 
 namespace GpsTrackerPrototype.ViewModels;
 
@@ -98,8 +99,10 @@ public partial class MainViewModel : ObservableObject
     private async Task LoadTrainingsAsync()
     {
         if (CurrentProfile == null) return;
+        var now = DateTime.Now;
+        var startOfLastMonth = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
 
-        var itemsFromDb = await _trackRepository.GetUserTracksAsync(CurrentProfile.Id);
+        var itemsFromDb = await _trackRepository.GetUserTracksAsync(CurrentProfile.Id, startOfLastMonth, now);
         if(itemsFromDb.Count > 0)
             _logger.LogDebug("Из БД получены треки {@items}", itemsFromDb);
 

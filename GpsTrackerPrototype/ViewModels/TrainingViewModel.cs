@@ -132,7 +132,7 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
     /// Текущий темп
     /// </summary>
     [ObservableProperty]
-    private string _currentPaceText = "Темп: - мин/км";
+    private string _currentPaceText = "Темп: -";
     /// <summary>
     /// Расстояние
     /// </summary>
@@ -168,7 +168,7 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
         var currentSpeedKmH = (e.Location.Speed.HasValue ? e.Location.Speed.Value : 0) * 3.6;
         var currentPaseMinKmText = PaceFormatter.Format(currentSpeedKmH);
         CurrentSpeedKmHText = $"Скорость {currentSpeedKmH:F2} км/ч";
-        CurrentPaceText = $"Темп: {currentPaseMinKmText} мин/км";
+        CurrentPaceText = $"Темп: {currentPaseMinKmText}";
         TotalDistanceMText = $"Путь: {e.TotalDistanceM} м";
         RecordedPointsText = $"Записано точек: {e.PointCount}";
     }

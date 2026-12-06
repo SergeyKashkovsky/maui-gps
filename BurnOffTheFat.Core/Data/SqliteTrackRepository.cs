@@ -58,13 +58,13 @@ public class SqliteTrackRepository : ITrackRepository
     }
 
     /// <inheritdoc/>
-    public async Task<List<Track>> GetUserTracksAsync(Guid userId)
+    public async Task<List<Track>> GetUserTracksAsync(Guid userId, DateTime from, DateTime to)
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         // Загружаем только заголовки без точек!
         return await db.Tracks
             .AsNoTracking()
-            .Where(t => t.UserId == userId && !t.IsDeleted)
+            .Where(t => t.UserId == userId && !t.IsDeleted && t.StartTime >= from && t.StartTime <= to)
             .OrderByDescending(t => t.StartTime)
             .ToListAsync();
     }
