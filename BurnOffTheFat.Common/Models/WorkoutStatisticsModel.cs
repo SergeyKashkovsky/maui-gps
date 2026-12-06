@@ -3,100 +3,211 @@ using BurnOffTheFat.Common.Models.Dto;
 using BurnOffTheFat.Common.Utils;
 
 namespace BurnOffTheFat.Common.Models;
-
 /// <summary>
-/// Модель статистики для типа тренировки
+/// Модель статистики тренировок для заданного типа активности за текущую/прошлую неделю и текущий/прошлый месяц
 /// </summary>
 public class WorkoutStatisticsModel
 {
     /// <summary>
-    /// Режим тренировки
+    /// Режим (тип) тренировки, по которому фильтруется статистика
     /// </summary>
     public SpeedMode SpeedMode { get; init; }
+
     /// <summary>
-    /// Тренировки указанного типа
+    /// Список тренировок, относящихся к выбранному режиму <see cref="SpeedMode"/>
     /// </summary>
     public List<Track>? Workouts { get; init; }
 
-    #region количество тренировок
+    #region Количество тренировок
+
+    /// <summary>
+    /// Количество тренировок за текущую неделю (с понедельника)
+    /// </summary>
     public int WorkoutsThatWeek { get; init; }
+
+    /// <summary>
+    /// Количество тренировок за прошлую неделю
+    /// </summary>
     public int WorkoutsLastWeek { get; init; }
+
+    /// <summary>
+    /// Количество тренировок за текущий месяц
+    /// </summary>
     public int WorkoutsThatMonth { get; init; }
+
+    /// <summary>
+    /// Количество тренировок за прошлый месяц
+    /// </summary>
     public int WorkoutsLastMonth { get; init; }
+
     #endregion
-    #region время тренировок
+
+    #region Продолжительность тренировок
+
+    /// <summary>
+    /// Суммарная продолжительность тренировок за текущую неделю
+    /// </summary>
     public TimeSpan TimeThatWeek { get; init; }
+
+    /// <summary>
+    /// Суммарная продолжительность тренировок за прошлую неделю
+    /// </summary>
     public TimeSpan TimeLastWeek { get; init; }
+
+    /// <summary>
+    /// Суммарная продолжительность тренировок за текущий месяц
+    /// </summary>
     public TimeSpan TimeThatMonth { get; init; }
+
+    /// <summary>
+    /// Суммарная продолжительность тренировок за прошлый месяц
+    /// </summary>
     public TimeSpan TimeLastMonth { get; init; }
+
     #endregion
-    #region расстояние, м
+
+    #region Расстояние, м
+
+    /// <summary>
+    /// Суммарное расстояние за текущую неделю в метрах
+    /// </summary>
     public double DistanceThatWeek { get; init; }
+
+    /// <summary>
+    /// Суммарное расстояние за прошлую неделю в метрах
+    /// </summary>
     public double DistanceLastWeek { get; init; }
+
+    /// <summary>
+    /// Суммарное расстояние за текущий месяц в метрах
+    /// </summary>
     public double DistanceThatMonth { get; init; }
+
+    /// <summary>
+    /// Суммарное расстояние за прошлый месяц в метрах
+    /// </summary>
     public double DistanceLastMonth { get; init; }
+
     #endregion
-    #region скорость, км/ч
+
+    #region Средняя скорость, км/ч
+
+    /// <summary>
+    /// Средняя скорость за прошлую неделю в км/ч
+    /// </summary>
     public double AverageSpeedKmhLastWeek { get; init; }
+
+    /// <summary>
+    /// Средняя скорость за текущую неделю в км/ч
+    /// </summary>
     public double AverageSpeedKmhThatWeek { get; init; }
+
+    /// <summary>
+    /// Средняя скорость за прошлый месяц в км/ч
+    /// </summary>
     public double AverageSpeedKmhLastMonth { get; init; }
+
+    /// <summary>
+    /// Средняя скорость за текущий месяц в км/ч
+    /// </summary>
     public double AverageSpeedKmhThatMonth { get; init; }
+
     #endregion
 
-    #region темп мин/км
+    #region Средний темп, мин/км
+
+    /// <summary>
+    /// Отформатированный средний темп за прошлую неделю
+    /// </summary>
     public string AveragePaceLastWeek => PaceFormatter.Format(AverageSpeedKmhLastWeek);
+
+    /// <summary>
+    /// Отформатированный средний темп за текущую неделю
+    /// </summary>
     public string AveragePaceThatWeek => PaceFormatter.Format(AverageSpeedKmhThatWeek);
+
+    /// <summary>
+    /// Отформатированный средний темп за прошлый месяц
+    /// </summary>
     public string AveragePaceLastMonth => PaceFormatter.Format(AverageSpeedKmhLastMonth);
+
+    /// <summary>
+    /// Отформатированный средний темп за текущий месяц
+    /// </summary>
     public string AveragePaceThatMonth => PaceFormatter.Format(AverageSpeedKmhThatMonth);
+
+    #endregion
+
+    #region Текстовые представления для UI
+
+    /// <summary>
+    /// Строка с количеством тренировок за текущую неделю и разницей относительно прошлой недели
+    /// </summary>
+    public string WeekWorkoutsText =>
+        $"Тренировки: {WorkoutsThatWeek} ({WorkoutsThatWeek - WorkoutsLastWeek:+0;-0;0})";
+
+    /// <summary>
+    /// Строка с количеством тренировок за текущий месяц и разницей относительно прошлого месяца
+    /// </summary>
+    public string MonthWorkoutsText =>
+        $"Тренировки: {WorkoutsThatMonth} ({WorkoutsThatMonth - WorkoutsLastMonth:+0;-0;0})";
+
+    /// <summary>
+    /// Строка с суммарной продолжительностью тренировок за текущую неделю и разницей в минутах относительно прошлой недели
+    /// </summary>
+    public string WeekTimeText =>
+        $"Время: {(int)TimeThatWeek.TotalHours:D2}:{TimeThatWeek:mm\\:ss} ({(int)Math.Round((TimeThatWeek - TimeLastWeek).TotalMinutes):+0;-0;0} мин.)";
+
+    /// <summary>
+    /// Строка с суммарной продолжительностью тренировок за текущий месяц и разницей в минутах относительно прошлого месяца
+    /// </summary>
+    public string MonthTimeText =>
+        $"Время: {(int)TimeThatMonth.TotalHours:D2}:{TimeThatMonth:mm\\:ss} ({(int)Math.Round((TimeThatMonth - TimeLastMonth).TotalMinutes):+0;-0;0} мин.)";
+
+    /// <summary>
+    /// Строка с пройденным расстоянием за текущую неделю в километрах и разницей относительно прошлой недели
+    /// </summary>
+    public string WeekDistanceText =>
+        $"Расстояние: {DistanceThatWeek / 1000.0:F2} км ({(DistanceThatWeek - DistanceLastWeek) / 1000.0:+0.000;-0.000;0.000} км.)";
+
+    /// <summary>
+    /// Строка с пройденным расстоянием за текущий месяц в километрах и разницей относительно прошлого месяца
+    /// </summary>
+    public string MonthDistanceText =>
+        $"Расстояние: {DistanceThatMonth / 1000.0:F2} км ({(DistanceThatMonth - DistanceLastMonth) / 1000.0:+0.000;-0.000;0.000} км.)";
+
+    /// <summary>
+    /// Строка со средней скоростью за текущую неделю и разницей относительно прошлой недели
+    /// </summary>
+    public string WeekSpeedText =>
+        $"Скорость: {AverageSpeedKmhThatWeek:F2} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
+
+    /// <summary>
+    /// Строка со средней скоростью за текущий месяц и разницей относительно прошлого месяца
+    /// </summary>
+    public string MonthSpeedText =>
+        $"Скорость: {AverageSpeedKmhThatMonth:F2} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
+
+    /// <summary>
+    /// Строка со средним темпом за текущую неделю и значением за прошлую неделю
+    /// </summary>
+    public string WeekPaceText =>
+        $"Темп: {AveragePaceThatWeek} (прошл.: {AveragePaceLastWeek})";
+
+    /// <summary>
+    /// Строка со средним темпом за текущий месяц и значением за прошлый месяц
+    /// </summary>
+    public string MonthPaceText =>
+        $"Темп: {AveragePaceThatMonth} (прошл.: {AveragePaceLastMonth})";
+
     #endregion
 
     /// <summary>
-    /// Количество тренировок за эту неделю и сравнение с количеством за прошлую
+    /// Инициализирует новый экземпляр модели и рассчитывает статистику тренировок по периодам
     /// </summary>
-    public string WeekWorkoutsText => $"Тренировки: {WorkoutsThatWeek} ({WorkoutsThatWeek - WorkoutsLastWeek:+0;-0;0})";
-    /// <summary>
-    /// Количество тренировок за этот месяц и сравнение с количеством за прошлый
-    /// </summary>
-    public string MonthWorkoutsText => $"Тренировки: {WorkoutsThatMonth} ({WorkoutsThatMonth - WorkoutsLastMonth:+0;-0;0})";
-
-    /// <summary>
-    /// Продолжительность тренировок за эту неделю и сравнение с продолжительностью за прошлую
-    /// </summary>
-    public string WeekTimeText => $"Время: {(int)TimeThatWeek.TotalHours:D2}:{TimeThatWeek.ToString("mm:ss")} ({(int)(TimeThatWeek - TimeLastWeek).TotalMinutes:+0;-0;0} мин.)";
-    /// <summary>
-    /// Продолжительность тренировок за этот месяц и сравнение с продолжительностью за прошлый
-    /// </summary>
-    public string MonthTimeText => $"Время: {(int)TimeThatMonth.TotalHours:D2}:{TimeThatMonth.ToString("mm:ss")} ({(int)(TimeThatMonth - TimeLastMonth).TotalMinutes:+0;-0;0} мин.)";
-
-    /// <summary>
-    /// Пройденный путь за эту неделю и сравнение за прошлую неделю
-    /// </summary>
-    public string WeekDistanceText => $"Расстояние: {DistanceThatWeek / 1000.0:F2} км ({(DistanceThatWeek - DistanceLastWeek) / 1000.0:+0.000;-0.000;0.000} км.)";
-    /// <summary>
-    /// Пройденный путь тренировок за этот месяц и сравнение за прошлый
-    /// </summary>
-    public string MonthDistanceText => $"Расстояние: {DistanceThatMonth/1000.0:F2} км ({(DistanceThatMonth - DistanceLastMonth)/1000.0:+0.000;-0.000;0.000} км.)";
-
-    /// <summary>
-    /// Средняя скорость за эту неделю и сравнение со скоростью за прошлую
-    /// </summary>
-    public string WeekSpeedText => $"Скорость: {AverageSpeedKmhThatWeek:F2} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
-
-    /// <summary>
-    /// Средняя скорость за этот месяц и сравнение со скоростью за прошлый
-    /// </summary>
-    public string MonthSpeedText => $"Скорость: {AverageSpeedKmhThatMonth:F2} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
-
-    /// <summary>
-    /// Средний темп за эту неделю и сравнение с темпом за прошлую
-    /// </summary>
-    public string WeekPaceText => $"Темп: {AveragePaceThatWeek} (прошл.: {AveragePaceLastWeek})";
-
-    /// <summary>
-    /// Средний темп за этот месяц и сравнение с темпом за прошлый
-    /// </summary>
-    public string MonthPaceText => $"Темп: {AveragePaceThatMonth} (прошл.: {AveragePaceLastMonth})";
-
+    /// <param name="workouts">Исходная коллекция всех тренировок</param>
+    /// <param name="speedMode">Режим тренировки для фильтрации</param>
+    /// <param name="now">Опорная дата и время для расчёта границ периодов (если не задано, используется <see cref="DateTime.Now"/>)</param>
     public WorkoutStatisticsModel(IEnumerable<Track>? workouts, SpeedMode speedMode, DateTime? now = null)
     {
         SpeedMode = speedMode;
@@ -104,6 +215,7 @@ public class WorkoutStatisticsModel
         if ((Workouts?.Count ?? 0) == 0) return;
 
         var currentDate = now ?? DateTime.Now;
+
         var startOfCurrentMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
         var startOfLastMonth = startOfCurrentMonth.AddMonths(-1);
         var endOfLastMonth = startOfCurrentMonth.AddSeconds(-1);
@@ -118,25 +230,24 @@ public class WorkoutStatisticsModel
         var lastWeek = Workouts!.Where(x => x.StartTime >= startOfLastWeek && x.StartTime <= endOfLastWeek).ToList();
         var currentWeek = Workouts!.Where(x => x.StartTime >= startOfCurrentWeek).ToList();
 
-        WorkoutsLastWeek = lastWeek?.Count ?? 0;
-        WorkoutsThatWeek = currentWeek?.Count ?? 0;
-        WorkoutsThatMonth = currentMonth?.Count ?? 0;
-        WorkoutsLastMonth = lastMonth?.Count ?? 0;
+        WorkoutsLastWeek = lastWeek.Count;
+        WorkoutsThatWeek = currentWeek.Count;
+        WorkoutsThatMonth = currentMonth.Count;
+        WorkoutsLastMonth = lastMonth.Count;
 
-        TimeThatWeek = TimeSpan.FromTicks(currentWeek?.Sum(x => x.Duration.Ticks) ?? 0);
-        TimeLastWeek = TimeSpan.FromTicks(lastWeek?.Sum(x => x.Duration.Ticks) ?? 0);
-        TimeThatMonth = TimeSpan.FromTicks(currentMonth?.Sum(x => x.Duration.Ticks) ?? 0);
-        TimeLastMonth = TimeSpan.FromTicks(lastMonth?.Sum(x => x.Duration.Ticks) ?? 0);
+        TimeThatWeek = TimeSpan.FromTicks(currentWeek.Sum(x => x.Duration.Ticks));
+        TimeLastWeek = TimeSpan.FromTicks(lastWeek.Sum(x => x.Duration.Ticks));
+        TimeThatMonth = TimeSpan.FromTicks(currentMonth.Sum(x => x.Duration.Ticks));
+        TimeLastMonth = TimeSpan.FromTicks(lastMonth.Sum(x => x.Duration.Ticks));
 
-        DistanceLastWeek = lastWeek?.Sum(x => x.TotalDistanceMeters) ?? 0;
-        DistanceThatWeek = currentWeek?.Sum(x => x.TotalDistanceMeters) ?? 0;
-        DistanceThatMonth = currentMonth?.Sum(x => x.TotalDistanceMeters) ?? 0;
-        DistanceLastMonth = lastMonth?.Sum(x => x.TotalDistanceMeters) ?? 0;
+        DistanceLastWeek = lastWeek.Sum(x => x.TotalDistanceMeters);
+        DistanceThatWeek = currentWeek.Sum(x => x.TotalDistanceMeters);
+        DistanceThatMonth = currentMonth.Sum(x => x.TotalDistanceMeters);
+        DistanceLastMonth = lastMonth.Sum(x => x.TotalDistanceMeters);
 
         AverageSpeedKmhLastWeek = TimeLastWeek.TotalHours > 0 ? (DistanceLastWeek / 1000.0) / TimeLastWeek.TotalHours : 0;
         AverageSpeedKmhThatWeek = TimeThatWeek.TotalHours > 0 ? (DistanceThatWeek / 1000.0) / TimeThatWeek.TotalHours : 0;
         AverageSpeedKmhLastMonth = TimeLastMonth.TotalHours > 0 ? (DistanceLastMonth / 1000.0) / TimeLastMonth.TotalHours : 0;
         AverageSpeedKmhThatMonth = TimeThatMonth.TotalHours > 0 ? (DistanceThatMonth / 1000.0) / TimeThatMonth.TotalHours : 0;
-
     }
 }
