@@ -144,61 +144,61 @@ public class WorkoutStatisticsModel
     /// Строка с количеством тренировок за текущую неделю и разницей относительно прошлой недели
     /// </summary>
     public string WeekWorkoutsText =>
-        $"Тренировки: {WorkoutsThatWeek} ({WorkoutsThatWeek - WorkoutsLastWeek:+0;-0;0})";
+        $"Количество: {WorkoutsThatWeek} | {WorkoutsLastWeek} ({WorkoutsThatWeek - WorkoutsLastWeek:+0;-0;0})";
 
     /// <summary>
     /// Строка с количеством тренировок за текущий месяц и разницей относительно прошлого месяца
     /// </summary>
     public string MonthWorkoutsText =>
-        $"Тренировки: {WorkoutsThatMonth} ({WorkoutsThatMonth - WorkoutsLastMonth:+0;-0;0})";
+        $"Количество: {WorkoutsThatMonth} | {WorkoutsLastMonth} ({WorkoutsThatMonth - WorkoutsLastMonth:+0;-0;0})";
 
     /// <summary>
     /// Строка с суммарной продолжительностью тренировок за текущую неделю и разницей в минутах относительно прошлой недели
     /// </summary>
     public string WeekTimeText =>
-        $"Время: {(int)TimeThatWeek.TotalHours:D2}:{TimeThatWeek:mm\\:ss} ({(int)Math.Round((TimeThatWeek - TimeLastWeek).TotalMinutes):+0;-0;0} мин.)";
+        $"Время: {(int)TimeThatWeek.TotalHours:D2}:{TimeThatWeek:mm\\:ss} | {(int)TimeLastWeek.TotalHours:D2}:{TimeLastWeek:mm\\:ss} ({(int)Math.Round((TimeThatWeek - TimeLastWeek).TotalMinutes):+0;-0;0} мин.)";
 
     /// <summary>
     /// Строка с суммарной продолжительностью тренировок за текущий месяц и разницей в минутах относительно прошлого месяца
     /// </summary>
     public string MonthTimeText =>
-        $"Время: {(int)TimeThatMonth.TotalHours:D2}:{TimeThatMonth:mm\\:ss} ({(int)Math.Round((TimeThatMonth - TimeLastMonth).TotalMinutes):+0;-0;0} мин.)";
+        $"Время: {(int)TimeThatMonth.TotalHours:D2}:{TimeThatMonth:mm\\:ss} | {(int)TimeLastMonth.TotalHours:D2}:{TimeLastMonth:mm\\:ss} ({(int)Math.Round((TimeThatMonth - TimeLastMonth).TotalMinutes):+0;-0;0} мин.)";
 
     /// <summary>
     /// Строка с пройденным расстоянием за текущую неделю в километрах и разницей относительно прошлой недели
     /// </summary>
     public string WeekDistanceText =>
-        $"Расстояние: {DistanceThatWeek / 1000.0:F2} км ({(DistanceThatWeek - DistanceLastWeek) / 1000.0:+0.000;-0.000;0.000} км.)";
+        $"Расстояние: {DistanceThatWeek / 1000.0:F1} км | {DistanceLastWeek / 1000.0:F1} км ({(DistanceThatWeek - DistanceLastWeek) / 1000.0:+0.0;-0.0;0.0} км.)";
 
     /// <summary>
     /// Строка с пройденным расстоянием за текущий месяц в километрах и разницей относительно прошлого месяца
     /// </summary>
     public string MonthDistanceText =>
-        $"Расстояние: {DistanceThatMonth / 1000.0:F2} км ({(DistanceThatMonth - DistanceLastMonth) / 1000.0:+0.000;-0.000;0.000} км.)";
+        $"Расстояние: {DistanceThatMonth / 1000.0:F3} км | {DistanceLastMonth / 1000.0:F1} км ({(DistanceThatMonth - DistanceLastMonth) / 1000.0:+0.000;-0.000;0.000} км.)";
 
     /// <summary>
     /// Строка со средней скоростью за текущую неделю и разницей относительно прошлой недели
     /// </summary>
     public string WeekSpeedText =>
-        $"Скорость: {AverageSpeedKmhThatWeek:F2} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
+        $"Средняя скорость: {AverageSpeedKmhThatWeek:F1} км/ч | {AverageSpeedKmhLastWeek:F1} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
 
     /// <summary>
     /// Строка со средней скоростью за текущий месяц и разницей относительно прошлого месяца
     /// </summary>
     public string MonthSpeedText =>
-        $"Скорость: {AverageSpeedKmhThatMonth:F2} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
+        $"Средняя скорость: {AverageSpeedKmhThatMonth:F1} км/ч | {AverageSpeedKmhLastMonth:F1} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
 
     /// <summary>
     /// Строка со средним темпом за текущую неделю и значением за прошлую неделю
     /// </summary>
     public string WeekPaceText =>
-        $"Темп: {AveragePaceThatWeek} (прошл.: {AveragePaceLastWeek})";
+        $"Средний темп: {AveragePaceThatWeek} | {AveragePaceLastWeek}"; 
 
     /// <summary>
     /// Строка со средним темпом за текущий месяц и значением за прошлый месяц
     /// </summary>
     public string MonthPaceText =>
-        $"Темп: {AveragePaceThatMonth} (прошл.: {AveragePaceLastMonth})";
+        $"Средний темп: {AveragePaceThatMonth} | {AveragePaceLastMonth}";
 
     #endregion
 

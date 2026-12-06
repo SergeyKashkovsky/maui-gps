@@ -21,7 +21,7 @@ public class UserProfile
     /// <summary>
     /// Режим быстрого начала тренировки
     /// </summary>
-    public SpeedMode FastTreiningMode { get; set; }
+    public SpeedMode FastTrainingMode { get; set; }
     /// <summary>
     /// Дата-время последней синхронизации с сервером
     /// </summary>

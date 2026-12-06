@@ -1,10 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:vm="clr-namespace:GpsTrackerPrototype.ViewModels"
              xmlns:models="clr-namespace:BurnOffTheFat.Core.Models;assembly=BurnOffTheFat.Core"
              xmlns:selectors="clr-namespace:BurnOffTheFat.Core.Selectors;assembly=BurnOffTheFat.Core"
              xmlns:converters="clr-namespace:GpsTrackerPrototype.Converters"
+             xmlns:localModels="clr-namespace:GpsTrackerPrototype.Models"
              x:Class="GpsTrackerPrototype.MainPage"
              x:DataType="vm:MainViewModel"
              Title="{Binding CurrentProfile.UserName, StringFormat='{0}', FallbackValue='Пользователь ...'}">
@@ -128,35 +130,149 @@
     
 
     <Grid RowDefinitions="*,Auto">
-        <!-- Прокручиваемый список карточек тренировок -->
-        <CollectionView Grid.Row="0"
-                    ItemsSource="{Binding Trainings}"
-                    ItemTemplate="{StaticResource TrainingSelector}"
-                    Margin="20,15,20,0">
-            
-            <CollectionView.Header>
-                <VerticalStackLayout Spacing="4" Margin="0,0,0,15">
-                    <Label Text="Версия 1.0" 
-                       FontSize="10" 
-                       TextColor="Gray" />
+        <!-- Единый прокручиваемый контейнер для статистики и списка тренировок -->
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="20,15,20,15" Spacing="12">
+                <Label Text="Версия 1.0.1"
+                   FontSize="10"
+                   TextColor="Gray" />
 
-                    <Label Text="Тренировки" 
-                       FontSize="24" 
-                       FontAttributes="Bold" 
-                       Margin="0,4,0,0" />
+                <!-- Заголовок раздела статистики -->
+                <Label Text="Статистика тренировок"
+                   FontSize="24"
+                   FontAttributes="Bold" />
+
+                <!-- Переключатель периода (Табы: Неделя / Месяц) -->
+                <Border StrokeThickness="1"
+                    Stroke="#E0E0E0"
+                    StrokeShape="RoundRectangle 10"
+                    Padding="4"
+                    BackgroundColor="{AppThemeBinding Light=#F4F4F4, Dark=#2A2A2A}">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                        <!-- Таб: Неделя -->
+                        <Border Grid.Column="0"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0,8">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsWeekSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#3D3D3D}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsWeekSelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectWeekPeriodCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Неделя"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontAttributes="Bold" />
+                        </Border>
+
+                        <!-- Таб: Месяц -->
+                        <Border Grid.Column="1"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 8"
+                            Padding="0,8">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMonthSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#3D3D3D}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMonthSelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectMonthPeriodCommand}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="Месяц"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               FontAttributes="Bold" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Сворачиваемый блок статистики -->
+                <Border StrokeThickness="1"
+                    Stroke="#E0E0E0"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14">
+                    <toolkit:Expander IsExpanded="{Binding IsStatisticsExpanded}">
+                        <toolkit:Expander.Header>
+                            <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                                <Label Text="{Binding CollapsedStatisticsTitle}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center" />
+                                <Label Grid.Column="1"
+                                   Text="▼"
+                                   FontSize="12"
+                                   TextColor="Gray"
+                                   VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsStatisticsExpanded}" Value="True">
+                                            <Setter Property="Text" Value="▲" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </toolkit:Expander.Header>
+
+                        <!-- Раскрываемая часть со статистикой по каждому типу активности -->
+                        <VerticalStackLayout Margin="0,12,0,0"
+                                     Spacing="10"
+                                     BindableLayout.ItemsSource="{Binding PeriodStatistics}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="localModels:PeriodStatisticCardModel">
+                                    <Border StrokeThickness="1"
+                                        Stroke="#EAEAEA"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="12"
+                                        BackgroundColor="{AppThemeBinding Light=#FAFAFA, Dark=#242424}">
+                                        <VerticalStackLayout Spacing="4">
+                                            <Label Text="{Binding SpeedMode, Converter={StaticResource SpeedModeToDisplay}}"
+                                               FontSize="16"
+                                               FontAttributes="Bold" />
+                                            <Label Text="{Binding WorkoutsText}" FontSize="14" />
+                                            <Label Text="{Binding TimeText}" FontSize="14" />
+                                            <Label Text="{Binding DistanceText}" FontSize="14" />
+                                            <Label Text="{Binding SpeedOrPaceText}" FontSize="14" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                            <BindableLayout.EmptyView>
+                                <Label Text="Нет данных за выбранный период"
+                                   TextColor="Gray"
+                                   FontSize="13" />
+                            </BindableLayout.EmptyView>
+                        </VerticalStackLayout>
+                    </toolkit:Expander>
+                </Border>
+
+                <!-- Раздел тренировок -->
+                <Label Text="Тренировки"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   Margin="0,8,0,0" />
+
+                <!-- Список карточек тренировок -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Trainings}"
+                             BindableLayout.ItemTemplateSelector="{StaticResource TrainingSelector}">
+                    <BindableLayout.EmptyView>
+                        <Label Text="Пока нет ни одной тренировки. Нажмите «Начать», чтобы записать первую!"
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           Margin="20" />
+                    </BindableLayout.EmptyView>
                 </VerticalStackLayout>
-            </CollectionView.Header>
-
-            <CollectionView.EmptyView>
-                <Label Text="Пока нет ни одной тренировки. Нажмите «Начать», чтобы записать первую!"
-                   TextColor="Gray"
-                   HorizontalOptions="Center"
-                   VerticalOptions="Center"
-                   HorizontalTextAlignment="Center"
-                   Margin="20" />
-            </CollectionView.EmptyView>
-
-        </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
 
         <!-- Фиксированный футер -->
         <Border Grid.Row="1"

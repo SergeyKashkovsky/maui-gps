@@ -42,7 +42,7 @@ public class CurrentUserService
         var newProfile = new UserProfile
         {
             UserName = $"Пользователь{DateTimeOffset.Now.ToUnixTimeSeconds()}",
-            FastTreiningMode = SpeedMode.Running
+            FastTrainingMode = SpeedMode.Running
         };
 
         await _profileRepository.SaveAsync(newProfile);
@@ -57,10 +57,10 @@ public class CurrentUserService
     /// </summary>
     public async Task UpdateFastTrainingModeAsync(SpeedMode newMode)
     {
-        if (CurrentUser == null || CurrentUser.FastTreiningMode == newMode)
+        if (CurrentUser == null || CurrentUser.FastTrainingMode == newMode)
             return;
 
-        CurrentUser.FastTreiningMode = newMode;
+        CurrentUser.FastTrainingMode = newMode;
         await _profileRepository.SaveAsync(CurrentUser);
     }
 }

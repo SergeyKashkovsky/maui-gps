@@ -32,6 +32,15 @@ public class SqliteTrackRepository : ITrackRepository
         await db.SaveChangesAsync();
         return track;
     }
+
+    /// <inheritdoc/>
+    public async Task<Track> CreateTrackAsync(Track track)
+    {
+        await using var db = await _contextFactory.CreateDbContextAsync();
+        db.Tracks.Add(track);
+        await db.SaveChangesAsync();
+        return track;
+    }
     /// <inheritdoc/>
     public async Task AddPointsBatchAsync(IEnumerable<TrackPoint> points)
     {

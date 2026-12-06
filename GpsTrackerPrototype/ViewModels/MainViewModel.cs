@@ -1,14 +1,16 @@
 ﻿using BurnOffTheFat.Common.Enums;
 using BurnOffTheFat.Common.Interfaces;
 using BurnOffTheFat.Common.Models.Dto;
+using BurnOffTheFat.Common.Services;
 using BurnOffTheFat.Core.Interfaces;
 using BurnOffTheFat.Core.Models;
 using BurnOffTheFat.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GpsTrackerPrototype.Models;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
-using static Android.InputMethodServices.Keyboard;
+using System.Text.Json;
 
 namespace GpsTrackerPrototype.ViewModels;
 
@@ -22,6 +24,9 @@ public partial class MainViewModel : ObservableObject
     private readonly IGpsLocationService _gpsService;
     private readonly ITrackRepository _trackRepository;
     private readonly ILogger<MainViewModel> _logger;
+
+    private List<Track> _loadedTracks = new();
+    private CommonStatisticsService? _statisticsService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSetDefaultModeVisible))]
@@ -38,7 +43,6 @@ public partial class MainViewModel : ObservableObject
         _gpsService = gpsService;
         _trackRepository = trackRepository;
         _logger = logger;
-
     }
 
     /// <summary>
@@ -46,10 +50,17 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     public IReadOnlyList<SpeedMode> SpeedModes { get; } =
         Enum.GetValues<SpeedMode>();
+
     /// <summary>
     /// Список моделей для списка тренировок
     /// </summary>
     public ObservableCollection<TrainingCardModel> Trainings { get; } = new();
+
+    /// <summary>
+    /// Список карточек статистики по типам активности для выбранного периода
+    /// </summary>
+    public ObservableCollection<PeriodStatisticCardModel> PeriodStatistics { get; } = new();
+
     /// <summary>
     /// Выбранный режим скорости
     /// </summary>
@@ -58,11 +69,37 @@ public partial class MainViewModel : ObservableObject
     private SpeedMode _selectedSpeedMode = SpeedMode.Walking;
 
     /// <summary>
+    /// Выбран ли период "Месяц" (false — "Неделя", true — "Месяц")
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWeekSelected))]
+    [NotifyPropertyChangedFor(nameof(CollapsedStatisticsTitle))]
+    private bool _isMonthSelected;
+
+    /// <summary>
+    /// Выбран ли период "Неделя"
+    /// </summary>
+    public bool IsWeekSelected => !IsMonthSelected;
+
+    /// <summary>
+    /// Состояние раскрытия блока статистики (по умолчанию свёрнут)
+    /// </summary>
+    [ObservableProperty]
+    private bool _isStatisticsExpanded;
+
+    /// <summary>
+    /// Текст в заголовке свёрнутого блока статистики
+    /// </summary>
+    public string CollapsedStatisticsTitle =>
+        _statisticsService == null
+            ? "Тренировки: 0 (0)"
+            : (IsMonthSelected ? _statisticsService.MonthWorkoutsText : _statisticsService.WeekWorkoutsText);
+
+    /// <summary>
     /// Определяет, нужно ли показывать кнопку "Установить по умолчанию"
     /// </summary>
     public bool IsSetDefaultModeVisible =>
-        CurrentProfile != null && SelectedSpeedMode != CurrentProfile.FastTreiningMode;
-
+        CurrentProfile != null && SelectedSpeedMode != CurrentProfile.FastTrainingMode;
 
     /// <summary>
     /// Вызывается при появлении MainPage (например, в OnAppearing)
@@ -73,7 +110,7 @@ public partial class MainViewModel : ObservableObject
         if (CurrentProfile == null)
         {
             CurrentProfile = await _userService.InitializeAsync();
-            SelectedSpeedMode = CurrentProfile.FastTreiningMode;
+            SelectedSpeedMode = CurrentProfile.FastTrainingMode;
             OnPropertyChanged(nameof(SelectedSpeedMode));
             _gpsService.SpeedMode = SelectedSpeedMode;
 
@@ -91,33 +128,108 @@ public partial class MainViewModel : ObservableObject
 #endif
         }
         await LoadTrainingsAsync();
+#if DEBUG
+        await SeedDebugTracksIfEmptyAsync();
+#endif
     }
+
     /// <summary>
-    /// Загрузка списка тренировок
+    /// Заполняет БД тестовыми тренировками в режиме отладки, если база данных пуста
     /// </summary>
-    /// <returns></returns>
+    private async Task SeedDebugTracksIfEmptyAsync()
+    {
+        if (CurrentProfile == null || _loadedTracks.Count > 0)
+            return;
+
+        var testTracks = DebugTrackSeedGenerator.Generate(CurrentProfile.Id);
+        foreach (var track in testTracks)
+        {
+            await _trackRepository.CreateTrackAsync(track);
+        }
+
+        _logger.LogDebug("В БД добавлено {Count} тестовых тренировок для отладки", testTracks.Count);
+
+        // Перезагружаем список и пересчитываем статистику из БД
+        await LoadTrainingsAsync();
+    }
+
+    /// <summary>
+    /// Переключает период статистики на "Неделя"
+    /// </summary>
+    [RelayCommand]
+    private void SelectWeekPeriod()
+    {
+        if (!IsMonthSelected) return;
+        IsMonthSelected = false;
+        RebuildPeriodStatistics();
+    }
+
+    /// <summary>
+    /// Переключает период статистики на "Месяц"
+    /// </summary>
+    [RelayCommand]
+    private void SelectMonthPeriod()
+    {
+        if (IsMonthSelected) return;
+        IsMonthSelected = true;
+        RebuildPeriodStatistics();
+    }
+
+    /// <summary>
+    /// Загрузка списка тренировок и пересчёт статистики
+    /// </summary>
     private async Task LoadTrainingsAsync()
     {
         if (CurrentProfile == null) return;
         var now = DateTime.Now;
-        var startOfLastMonth = new DateTime(now.Year, now.Month, 1).AddMonths(-1);
+        var queryFrom = new DateTime(now.Year, now.Month, 1).AddMonths(-1).AddDays(-7);
 
-        var itemsFromDb = await _trackRepository.GetUserTracksAsync(CurrentProfile.Id, startOfLastMonth, now);
-        if(itemsFromDb.Count > 0)
-            _logger.LogDebug("Из БД получены треки {@items}", itemsFromDb);
+        _loadedTracks = await _trackRepository.GetUserTracksAsync(CurrentProfile.Id, queryFrom, now);
+        if (_loadedTracks.Count > 0)
+            _logger.LogDebug("Из БД получены треки {@items}", _loadedTracks);
+
+        var test = JsonSerializer.Serialize(_loadedTracks);
+
+        RecalculateStatistics(now);
 
         Trainings.Clear();
-        foreach (var item in itemsFromDb)
+        foreach (var item in _loadedTracks)
         {
             Trainings.Add(TrainingCardModel.FromTrack(item));
         }
     }
 
     /// <summary>
+    /// Пересчитать статистику
+    /// </summary>
+    /// <param name="now"></param>
+    private void RecalculateStatistics(DateTime? now = null)
+    {
+        if (CurrentProfile == null) return;
+
+        _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
+        OnPropertyChanged(nameof(CollapsedStatisticsTitle));
+        RebuildPeriodStatistics();
+    }
+
+    /// <summary>
+    /// Перестроение статистики при переключении режима
+    /// </summary>
+    private void RebuildPeriodStatistics()
+    {
+        PeriodStatistics.Clear();
+        if (_statisticsService == null) return;
+
+        foreach (var item in _statisticsService.WorkoutTypes!)
+        {
+            PeriodStatistics.Add(PeriodStatisticCardModel.FromModel(item, IsMonthSelected));
+        }
+    }
+
+    /// <summary>
     /// Обработчик выбора режима скорости
     /// </summary>
-    /// <param name="value"></param>
-    async partial void OnSelectedSpeedModeChanged(SpeedMode value)
+    partial void OnSelectedSpeedModeChanged(SpeedMode value)
     {
         _gpsService.SpeedMode = value;
     }
@@ -131,16 +243,18 @@ public partial class MainViewModel : ObservableObject
         if (CurrentProfile == null)
             return;
 
-        // Обновляем в БД через ваш сервис
         await _userService.UpdateFastTrainingModeAsync(SelectedSpeedMode);
 
         // Обновляем локальное свойство профиля, чтобы кнопка скрылась
-        CurrentProfile.FastTreiningMode = SelectedSpeedMode;
+        CurrentProfile.FastTrainingMode = SelectedSpeedMode;
         OnPropertyChanged(nameof(IsSetDefaultModeVisible));
+
+        // Пересортировываем статистику под новый предпочтительный режим
+        RecalculateStatistics();
     }
 
     /// <summary>
-    /// Обработчик нажатия на кнопку запуска тернировки
+    /// Обработчик нажатия на кнопку запуска тренировки
     /// </summary>
     /// <returns></returns>
     [RelayCommand]

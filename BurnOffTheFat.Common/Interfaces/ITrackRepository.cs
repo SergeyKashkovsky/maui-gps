@@ -15,6 +15,13 @@ public interface ITrackRepository
     /// <returns></returns>
     Task<Track> CreateTrackAsync(Guid userId, string title, SpeedMode speedMode);
     /// <summary>
+    /// Создать существующий трек
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="title"></param>
+    /// <returns></returns>
+    Task<Track> CreateTrackAsync(Track track);
+    /// <summary>
     /// Добавление пакета точек
     /// </summary>
     /// <param name="points"></param>
