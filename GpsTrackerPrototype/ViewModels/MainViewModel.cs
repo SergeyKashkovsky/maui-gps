@@ -68,9 +68,15 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<ActivityFilterTabModel> ActivityTabs { get; } = new();
 
     /// <summary>
+    /// Кешированные карточки тренировок
+    /// </summary>
+    private List<TrainingCardModel> _allTrainingCards = new();
+    
+    /// <summary>
     /// Список моделей для списка тренировок
     /// </summary>
-    public ObservableCollection<TrainingCardModel> Trainings { get; } = new();
+    [ObservableProperty]
+    private IReadOnlyList<TrainingCardModel> _trainings = Array.Empty<TrainingCardModel>();
 
     /// <summary>
     /// Активный таб фильтрации ("Все" или конкретный SpeedMode)
@@ -229,7 +235,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (!IsMonthSelected) return;
         IsMonthSelected = false;
-        RebuildPeriodStatistics();
+        UpdateCurrentStatisticCard();
     }
 
     /// <summary>
@@ -240,7 +246,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (IsMonthSelected) return;
         IsMonthSelected = true;
-        RebuildPeriodStatistics();
+        UpdateCurrentStatisticCard();
     }
 
     /// <summary>
@@ -256,6 +262,11 @@ public partial class MainViewModel : ObservableObject
         if (_loadedTracks.Count > 0)
             _logger.LogDebug("Из БД получены треки {@items}", _loadedTracks);
 
+        // Создаём карточки ОДИН РАЗ при загрузке из БД
+        _allTrainingCards = _loadedTracks
+            .Select(TrainingCardModel.FromTrack)
+            .ToList();
+
         _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
         ApplyFilterAndRefreshView();
     }
@@ -268,15 +279,11 @@ public partial class MainViewModel : ObservableObject
         UpdateCurrentStatisticCard();
 
         var selectedMode = SelectedActivityTab?.Mode;
-        var filteredTracks = selectedMode == null
-            ? _loadedTracks
-            : _loadedTracks.Where(t => t.SpeedMode == selectedMode.Value);
 
-        Trainings.Clear();
-        foreach (var item in filteredTracks)
-        {
-            Trainings.Add(TrainingCardModel.FromTrack(item));
-        }
+        // Присваиваем готовый список одним действием вместо 24 событий CollectionChanged
+        Trainings = selectedMode == null
+            ? _allTrainingCards
+            : _allTrainingCards.Where(c => c.TrainingType == selectedMode.Value).ToList();
     }
 
     /// <summary>
