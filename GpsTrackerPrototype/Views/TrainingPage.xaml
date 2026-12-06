@@ -3,19 +3,46 @@
             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
             xmlns:vm="clr-namespace:GpsTrackerPrototype.ViewModels"
             x:Class="GpsTrackerPrototype.Views.TrainingPage"
-            Title="Тренировка">
+            x:DataType="vm:TrainingViewModel"
+             Title="{Binding CurrentSpeedMode, Converter={StaticResource SpeedModeToDisplay}, StringFormat='Тренировка: {0}'}">
 
     <Grid RowDefinitions="*,Auto">
 
-        <!-- Прокручиваемый контент -->
-        <ScrollView Grid.Row="0">
-            <VerticalStackLayout Padding="20" Spacing="15">
-                <Label Text="Заголовок" FontSize="24" FontAttributes="Bold" />
-                <Label Text="Здесь будет основной контент, который можно прокручивать." />
-                <!-- ... много контента ... -->
-                <BoxView HeightRequest="800" Color="LightGray" />
+        <Grid Grid.Row="0" RowDefinitions="Auto,*" Padding="16">
+
+            <VerticalStackLayout Grid.Row="0"
+                             Spacing="4"
+                             HorizontalOptions="Start"
+                             VerticalOptions="Start">
+                <!--Интерфейс трека-->
+                <Label Text="{Binding GpsAccuracyText}" FontSize="9" HorizontalOptions="Start"/>
+                <Label Text="{Binding RecordedPointsText}" FontSize="9" HorizontalOptions="Start"/>
             </VerticalStackLayout>
-        </ScrollView>
+            <VerticalStackLayout Grid.Row="1"
+                             Spacing="16"
+                             VerticalOptions="Center"
+                             HorizontalOptions="Fill">
+                <Label Text="{Binding ElapsedTime}"
+                   FontSize="73"
+                   LineBreakMode="NoWrap"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Center"/> 
+                <Label Text="{Binding TotalDistanceMText}"
+                    FontSize="43"
+                    LineBreakMode="NoWrap"
+                    FontAttributes="Bold"
+                    HorizontalOptions="Fill"
+                    HorizontalTextAlignment="Center"/>
+                <Label Text="{Binding CurrentPaceText}"
+                   FontSize="23"
+                   LineBreakMode="NoWrap"
+                   HorizontalOptions="Fill"
+                   HorizontalTextAlignment="Center"/>
+
+               
+            </VerticalStackLayout>
+        </Grid>
 
         <!-- Фиксированный футер -->
         <Border Grid.Row="1"
