@@ -1,5 +1,6 @@
 ﻿using BurnOffTheFat.Common.Enums;
 using BurnOffTheFat.Common.Models;
+using BurnOffTheFat.Common.Services;
 
 namespace GpsTrackerPrototype.Models;
 
@@ -38,7 +39,7 @@ public sealed class PeriodStatisticCardModel
     public static PeriodStatisticCardModel FromModel(WorkoutStatisticsModel model, bool isMonthPeriod)
     {
         // TODO: костыль для кратекости, должен быть Switch для типов тренировок
-        var isRunning = model.SpeedMode == SpeedMode.Running;
+        var showPace = model is not CommonStatisticsService && model.SpeedMode == SpeedMode.Running;
 
         return new PeriodStatisticCardModel
         {
@@ -46,7 +47,7 @@ public sealed class PeriodStatisticCardModel
             WorkoutsText = isMonthPeriod ? model.MonthWorkoutsText : model.WeekWorkoutsText,
             TimeText = isMonthPeriod ? model.MonthTimeText : model.WeekTimeText,
             DistanceText = isMonthPeriod ? model.MonthDistanceText : model.WeekDistanceText,
-            SpeedOrPaceText = isRunning
+            SpeedOrPaceText = showPace
                 ? (isMonthPeriod ? model.MonthPaceText : model.WeekPaceText)
                 : (isMonthPeriod ? model.MonthSpeedText : model.WeekSpeedText)
         };

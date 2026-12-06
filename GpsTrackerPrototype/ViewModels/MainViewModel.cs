@@ -1,5 +1,6 @@
 ﻿using BurnOffTheFat.Common.Enums;
 using BurnOffTheFat.Common.Interfaces;
+using BurnOffTheFat.Common.Models;
 using BurnOffTheFat.Common.Models.Dto;
 using BurnOffTheFat.Common.Services;
 using BurnOffTheFat.Core.Interfaces;
@@ -7,10 +8,11 @@ using BurnOffTheFat.Core.Models;
 using BurnOffTheFat.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GpsTrackerPrototype.Converters;
 using GpsTrackerPrototype.Models;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
-using System.Text.Json;
+using System.Globalization;
 
 namespace GpsTrackerPrototype.ViewModels;
 
@@ -43,7 +45,16 @@ public partial class MainViewModel : ObservableObject
         _gpsService = gpsService;
         _trackRepository = trackRepository;
         _logger = logger;
+
+        BuildActivityTabs();
     }
+
+    /// <summary>
+    /// Карточка подробной статистики для выбранного периода и таба активности
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CollapsedStatisticsTitle))]
+    private PeriodStatisticCardModel? _currentStatisticCard;
 
     /// <summary>
     /// Коллекция режимов тренировки для отображения в выпадающем списке
@@ -52,9 +63,20 @@ public partial class MainViewModel : ObservableObject
         Enum.GetValues<SpeedMode>();
 
     /// <summary>
+    /// Горизонтальный список табов фильтрации: "Все" + типы тренировок
+    /// </summary>
+    public ObservableCollection<ActivityFilterTabModel> ActivityTabs { get; } = new();
+
+    /// <summary>
     /// Список моделей для списка тренировок
     /// </summary>
     public ObservableCollection<TrainingCardModel> Trainings { get; } = new();
+
+    /// <summary>
+    /// Активный таб фильтрации ("Все" или конкретный SpeedMode)
+    /// </summary>
+    [ObservableProperty]
+    private ActivityFilterTabModel? _selectedActivityTab;
 
     /// <summary>
     /// Список карточек статистики по типам активности для выбранного периода
@@ -88,18 +110,47 @@ public partial class MainViewModel : ObservableObject
     private bool _isStatisticsExpanded;
 
     /// <summary>
-    /// Текст в заголовке свёрнутого блока статистики
+    /// Текст в заголовке свёрнутого блока статистики (зависит от выбранного таба и периода)
     /// </summary>
     public string CollapsedStatisticsTitle =>
-        _statisticsService == null
-            ? "Тренировки: 0 (0)"
-            : (IsMonthSelected ? _statisticsService.MonthWorkoutsText : _statisticsService.WeekWorkoutsText);
+        CurrentStatisticCard?.WorkoutsText ?? "Тренировки: 0 (0)";
 
     /// <summary>
     /// Определяет, нужно ли показывать кнопку "Установить по умолчанию"
     /// </summary>
     public bool IsSetDefaultModeVisible =>
         CurrentProfile != null && SelectedSpeedMode != CurrentProfile.FastTrainingMode;
+
+    /// <summary>
+    /// Инициализирует табы фильтрации: сначала "Все", затем все значения SpeedMode
+    /// </summary>
+    private void BuildActivityTabs()
+    {
+        ActivityTabs.Clear();
+
+        var allTab = new ActivityFilterTabModel
+        {
+            Mode = null,
+            Title = "Все",
+            IsSelected = true
+        };
+        ActivityTabs.Add(allTab);
+        SelectedActivityTab = allTab;
+
+        var converter = new SpeedModeToDisplayConverter();
+        foreach (var mode in SpeedModes)
+        {
+            var title = converter.Convert(mode, typeof(string), null, CultureInfo.CurrentCulture)?.ToString()
+                        ?? mode.ToString();
+
+            ActivityTabs.Add(new ActivityFilterTabModel
+            {
+                Mode = mode,
+                Title = title,
+                IsSelected = false
+            });
+        }
+    }
 
     /// <summary>
     /// Вызывается при появлении MainPage (например, в OnAppearing)
@@ -154,6 +205,23 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Выбор таба типа тренировки ("Все" или конкретный режим)
+    /// </summary>
+    [RelayCommand]
+    private void SelectActivityTab(ActivityFilterTabModel? tab)
+    {
+        if (tab == null || SelectedActivityTab == tab) return;
+
+        foreach (var item in ActivityTabs)
+        {
+            item.IsSelected = item == tab;
+        }
+
+        SelectedActivityTab = tab;
+        ApplyFilterAndRefreshView();
+    }
+
+    /// <summary>
     /// Переключает период статистики на "Неделя"
     /// </summary>
     [RelayCommand]
@@ -188,28 +256,52 @@ public partial class MainViewModel : ObservableObject
         if (_loadedTracks.Count > 0)
             _logger.LogDebug("Из БД получены треки {@items}", _loadedTracks);
 
-        var test = JsonSerializer.Serialize(_loadedTracks);
+        _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
+        ApplyFilterAndRefreshView();
+    }
 
-        RecalculateStatistics(now);
+    /// <summary>
+    /// Обновляет статистику и список тренировок в соответствии с выбранным табом активности
+    /// </summary>
+    private void ApplyFilterAndRefreshView()
+    {
+        UpdateCurrentStatisticCard();
+
+        var selectedMode = SelectedActivityTab?.Mode;
+        var filteredTracks = selectedMode == null
+            ? _loadedTracks
+            : _loadedTracks.Where(t => t.SpeedMode == selectedMode.Value);
 
         Trainings.Clear();
-        foreach (var item in _loadedTracks)
+        foreach (var item in filteredTracks)
         {
             Trainings.Add(TrainingCardModel.FromTrack(item));
         }
     }
 
     /// <summary>
-    /// Пересчитать статистику
+    /// Формирует карточку статистики для выбранного таба активности и периода
     /// </summary>
-    /// <param name="now"></param>
-    private void RecalculateStatistics(DateTime? now = null)
+    private void UpdateCurrentStatisticCard()
     {
-        if (CurrentProfile == null) return;
+        var selectedMode = SelectedActivityTab?.Mode;
 
-        _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
+        if (_statisticsService == null)
+        {
+            CurrentStatisticCard = null;
+            OnPropertyChanged(nameof(CollapsedStatisticsTitle));
+            return;
+        }
+
+        // Если выбрано "Все" (null) — берём сам _statisticsService (общая статистика),
+        // иначе ищем модель конкретного типа (или создаём пустую, если тренировок этого типа ещё нет)
+        WorkoutStatisticsModel targetModel = selectedMode == null
+            ? _statisticsService
+            : _statisticsService.WorkoutTypes.FirstOrDefault(x => x.SpeedMode == selectedMode.Value)
+              ?? new WorkoutStatisticsModel(Array.Empty<Track>(), selectedMode.Value);
+
+        CurrentStatisticCard = PeriodStatisticCardModel.FromModel(targetModel, IsMonthSelected);
         OnPropertyChanged(nameof(CollapsedStatisticsTitle));
-        RebuildPeriodStatistics();
     }
 
     /// <summary>
@@ -242,15 +334,9 @@ public partial class MainViewModel : ObservableObject
     {
         if (CurrentProfile == null)
             return;
-
         await _userService.UpdateFastTrainingModeAsync(SelectedSpeedMode);
-
-        // Обновляем локальное свойство профиля, чтобы кнопка скрылась
         CurrentProfile.FastTrainingMode = SelectedSpeedMode;
         OnPropertyChanged(nameof(IsSetDefaultModeVisible));
-
-        // Пересортировываем статистику под новый предпочтительный режим
-        RecalculateStatistics();
     }
 
     /// <summary>
@@ -262,11 +348,10 @@ public partial class MainViewModel : ObservableObject
     {
         CurrentProfile ??= await _userService.InitializeAsync();
         await _gpsService.StartListenAsync();
-        // Передаём выбранный режим на вторую страницу через параметр
         await Shell.Current.GoToAsync(nameof(Views.TrainingPage),
-            new Dictionary<string, object>
-            {
-                ["SpeedMode"] = SelectedSpeedMode
-            });
+        new Dictionary<string, object>
+        {
+            ["SpeedMode"] = SelectedSpeedMode
+        });
     }
 }
