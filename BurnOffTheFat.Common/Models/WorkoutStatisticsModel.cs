@@ -174,31 +174,31 @@ public class WorkoutStatisticsModel
     /// Строка с пройденным расстоянием за текущий месяц в километрах и разницей относительно прошлого месяца
     /// </summary>
     public string MonthDistanceText =>
-        $"Расстояние: {DistanceThatMonth / 1000.0:F3} км | {DistanceLastMonth / 1000.0:F1} км ({(DistanceThatMonth - DistanceLastMonth) / 1000.0:+0.000;-0.000;0.000} км.)";
+        $"Расстояние: {DistanceThatMonth / 1000.0:F1} км | {DistanceLastMonth / 1000.0:F1} км ({(DistanceThatMonth - DistanceLastMonth) / 1000.0:+0.0;-0.0;0.0} км.)";
 
     /// <summary>
     /// Строка со средней скоростью за текущую неделю и разницей относительно прошлой недели
     /// </summary>
     public string WeekSpeedText =>
-        $"Средняя скорость: {AverageSpeedKmhThatWeek:F1} км/ч | {AverageSpeedKmhLastWeek:F1} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
+        $"Ср. скорость: {AverageSpeedKmhThatWeek:F1} км/ч | {AverageSpeedKmhLastWeek:F1} км/ч ({AverageSpeedKmhThatWeek - AverageSpeedKmhLastWeek:+0.00;-0.00;0.00} км/ч)";
 
     /// <summary>
     /// Строка со средней скоростью за текущий месяц и разницей относительно прошлого месяца
     /// </summary>
     public string MonthSpeedText =>
-        $"Средняя скорость: {AverageSpeedKmhThatMonth:F1} км/ч | {AverageSpeedKmhLastMonth:F1} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
+        $"Ср. скорость: {AverageSpeedKmhThatMonth:F1} км/ч | {AverageSpeedKmhLastMonth:F1} км/ч ({AverageSpeedKmhThatMonth - AverageSpeedKmhLastMonth:+0.00;-0.00;0.00} км/ч)";
 
     /// <summary>
     /// Строка со средним темпом за текущую неделю и значением за прошлую неделю
     /// </summary>
     public string WeekPaceText =>
-        $"Средний темп: {AveragePaceThatWeek} | {AveragePaceLastWeek}"; 
+        $"Ср. темп: {AveragePaceThatWeek} | {AveragePaceLastWeek}"; 
 
     /// <summary>
     /// Строка со средним темпом за текущий месяц и значением за прошлый месяц
     /// </summary>
     public string MonthPaceText =>
-        $"Средний темп: {AveragePaceThatMonth} | {AveragePaceLastMonth}";
+        $"Ср. темп: {AveragePaceThatMonth} | {AveragePaceLastMonth}";
 
     #endregion
 

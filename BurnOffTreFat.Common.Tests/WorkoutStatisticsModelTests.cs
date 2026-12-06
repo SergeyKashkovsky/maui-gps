@@ -78,21 +78,21 @@ public class WorkoutStatisticsModelTests
         // Assert: проверка недельной статистики
         Assert.Multiple(() =>
         {
-            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Тренировки: 1 (-1)"));
-            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 01:00:00 (0 мин.)"));
-            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 12,00 км (+2,000 км.)"));
-            Assert.That(stats.WeekSpeedText, Is.EqualTo("Скорость: 12,00 км/ч (+2,00 км/ч)"));
-            Assert.That(stats.WeekPaceText, Is.EqualTo("Темп: 5' 00'' (прошл.: 6' 00'')"));
+            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Количество: 1 | 2 (-1)"));
+            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 01:00:00 | 01:00:00 (0 мин.)"));
+            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 12,0 км | 10,0 км (+2,0 км.)"));
+            Assert.That(stats.WeekSpeedText, Is.EqualTo("Ср. скорость: 12,0 км/ч | 10,0 км/ч (+2,00 км/ч)"));
+            Assert.That(stats.WeekPaceText, Is.EqualTo("Ср. темп: 5' 00'' | 6' 00''"));
         });
 
         // Assert: проверка месячной статистики
         Assert.Multiple(() =>
         {
-            Assert.That(stats.MonthWorkoutsText, Is.EqualTo("Тренировки: 3 (+2)"));
-            Assert.That(stats.MonthTimeText, Is.EqualTo("Время: 02:00:00 (+30 мин.)"));
-            Assert.That(stats.MonthDistanceText, Is.EqualTo("Расстояние: 22,00 км (+7,000 км.)"));
-            Assert.That(stats.MonthSpeedText, Is.EqualTo("Скорость: 11,00 км/ч (+1,00 км/ч)"));
-            Assert.That(stats.MonthPaceText, Is.EqualTo("Темп: 5' 27'' (прошл.: 6' 00'')"));
+            Assert.That(stats.MonthWorkoutsText, Is.EqualTo("Количество: 3 | 1 (+2)"));
+            Assert.That(stats.MonthTimeText, Is.EqualTo("Время: 02:00:00 | 01:30:00 (+30 мин.)"));
+            Assert.That(stats.MonthDistanceText, Is.EqualTo("Расстояние: 22,0 км | 15,0 км (+7,0 км.)"));
+            Assert.That(stats.MonthSpeedText, Is.EqualTo("Ср. скорость: 11,0 км/ч | 10,0 км/ч (+1,00 км/ч)"));
+            Assert.That(stats.MonthPaceText, Is.EqualTo("Ср. темп: 5' 27'' | 6' 00''"));
         });
     }
     /// <summary>
@@ -105,11 +105,11 @@ public class WorkoutStatisticsModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Тренировки: 0 (0)"));
-            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 00:00:00 (0 мин.)"));
-            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 0,00 км (0,000 км.)"));
-            Assert.That(stats.WeekSpeedText, Is.EqualTo("Скорость: 0,00 км/ч (0,00 км/ч)"));
-            Assert.That(stats.WeekPaceText, Is.EqualTo("Темп: - (прошл.: -)"));
+            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Количество: 0 | 0 (0)"));
+            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 00:00:00 | 00:00:00 (0 мин.)"));
+            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 0,0 км | 0,0 км (0,0 км.)"));
+            Assert.That(stats.WeekSpeedText, Is.EqualTo("Ср. скорость: 0,0 км/ч | 0,0 км/ч (0,00 км/ч)"));
+            Assert.That(stats.WeekPaceText, Is.EqualTo("Ср. темп: - | -"));
         });
     }
 
@@ -123,11 +123,11 @@ public class WorkoutStatisticsModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Тренировки: 0 (0)"));
-            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 00:00:00 (0 мин.)"));
-            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 0,00 км (0,000 км.)"));
-            Assert.That(stats.WeekSpeedText, Is.EqualTo("Скорость: 0,00 км/ч (0,00 км/ч)"));
-            Assert.That(stats.WeekPaceText, Is.EqualTo("Темп: - (прошл.: -)"));
+            Assert.That(stats.WeekWorkoutsText, Is.EqualTo("Количество: 0 | 0 (0)"));
+            Assert.That(stats.WeekTimeText, Is.EqualTo("Время: 00:00:00 | 00:00:00 (0 мин.)"));
+            Assert.That(stats.WeekDistanceText, Is.EqualTo("Расстояние: 0,0 км | 0,0 км (0,0 км.)"));
+            Assert.That(stats.WeekSpeedText, Is.EqualTo("Ср. скорость: 0,0 км/ч | 0,0 км/ч (0,00 км/ч)"));
+            Assert.That(stats.WeekPaceText, Is.EqualTo("Ср. темп: - | -"));
         });
     }
 }
