@@ -54,7 +54,14 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CollapsedStatisticsTitle))]
+    [NotifyPropertyChangedFor(nameof(CurrentTimeText))]
+    [NotifyPropertyChangedFor(nameof(CurrentDistanceText))]
+    [NotifyPropertyChangedFor(nameof(CurrentSpeedOrPaceText))]
     private PeriodStatisticCardModel? _currentStatisticCard;
+
+    public string CurrentTimeText => CurrentStatisticCard?.TimeText ?? "Время: 00:00:00 (0 мин.)";
+    public string CurrentDistanceText => CurrentStatisticCard?.DistanceText ?? "Расстояние: 0,00 км (0,000 км.)";
+    public string CurrentSpeedOrPaceText => CurrentStatisticCard?.SpeedOrPaceText ?? "Скорость: 0,00 км/ч (0,00 км/ч)";
 
     /// <summary>
     /// Коллекция режимов тренировки для отображения в выпадающем списке
@@ -238,6 +245,12 @@ public partial class MainViewModel : ObservableObject
         UpdateCurrentStatisticCard();
     }
 
+    [RelayCommand]
+    private void ToggleStatisticsExpanded()
+    {
+        IsStatisticsExpanded = !IsStatisticsExpanded;
+    }
+
     /// <summary>
     /// Переключает период статистики на "Месяц"
     /// </summary>
@@ -280,7 +293,6 @@ public partial class MainViewModel : ObservableObject
 
         var selectedMode = SelectedActivityTab?.Mode;
 
-        // Присваиваем готовый список одним действием вместо 24 событий CollectionChanged
         Trainings = selectedMode == null
             ? _allTrainingCards
             : _allTrainingCards.Where(c => c.TrainingType == selectedMode.Value).ToList();
