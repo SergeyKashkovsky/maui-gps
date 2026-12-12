@@ -9,8 +9,9 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/TrainingTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay"/>
+            <!--<conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay"/>-->
         </ResourceDictionary>
     </Application.Resources>
 </Application>

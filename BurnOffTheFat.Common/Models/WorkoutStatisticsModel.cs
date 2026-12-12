@@ -225,10 +225,21 @@ public class WorkoutStatisticsModel
         var startOfLastWeek = startOfCurrentWeek.AddDays(-7);
         var endOfLastWeek = startOfCurrentWeek.AddSeconds(-1);
 
-        var lastMonth = Workouts!.Where(x => x.StartTime >= startOfLastMonth && x.StartTime <= endOfLastMonth).ToList();
-        var currentMonth = Workouts!.Where(x => x.StartTime >= startOfCurrentMonth).ToList();
-        var lastWeek = Workouts!.Where(x => x.StartTime >= startOfLastWeek && x.StartTime <= endOfLastWeek).ToList();
-        var currentWeek = Workouts!.Where(x => x.StartTime >= startOfCurrentWeek).ToList();
+        var lastMonth = Workouts!.Where(x =>
+        {
+            var localStart = x.StartTime.ToLocalTime();
+            return localStart >= startOfLastMonth && localStart < startOfCurrentMonth;
+        }).ToList();
+
+        var currentMonth = Workouts!.Where(x => x.StartTime.ToLocalTime() >= startOfCurrentMonth).ToList();
+
+        var lastWeek = Workouts!.Where(x =>
+        {
+            var localStart = x.StartTime.ToLocalTime();
+            return localStart >= startOfLastWeek && localStart < startOfCurrentWeek;
+        }).ToList();
+
+        var currentWeek = Workouts!.Where(x => x.StartTime.ToLocalTime() >= startOfCurrentWeek).ToList();
 
         WorkoutsLastWeek = lastWeek.Count;
         WorkoutsThatWeek = currentWeek.Count;
