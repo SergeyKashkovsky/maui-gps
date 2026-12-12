@@ -72,18 +72,18 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Горизонтальный список табов фильтрации: "Все" + типы тренировок
     /// </summary>
-    public ObservableCollection<ActivityFilterTabModel> ActivityTabs { get; } = new();
+    public ObservableCollection<ActivityFilterTabModel> ActivityTabs { get; } = [];
 
     /// <summary>
     /// Кешированные карточки тренировок
     /// </summary>
-    private List<TrainingCardModel> _allTrainingCards = new();
+    private List<TrainingCardModel> _allTrainingCards = [];
     
     /// <summary>
     /// Список моделей для списка тренировок
     /// </summary>
     [ObservableProperty]
-    private IReadOnlyList<TrainingCardModel> _trainings = Array.Empty<TrainingCardModel>();
+    private IReadOnlyList<TrainingCardModel> _trainings = [];
 
     /// <summary>
     /// Активный таб фильтрации ("Все" или конкретный SpeedMode)
@@ -94,7 +94,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Список карточек статистики по типам активности для выбранного периода
     /// </summary>
-    public ObservableCollection<PeriodStatisticCardModel> PeriodStatistics { get; } = new();
+    public ObservableCollection<PeriodStatisticCardModel> PeriodStatistics { get; } = [];
 
     /// <summary>
     /// Выбранный режим скорости
@@ -151,11 +151,12 @@ public partial class MainViewModel : ObservableObject
         SelectedActivityTab = allTab;
 
         var converter = new SpeedModeToDisplayConverter();
+        //TODO: вставлять только те типы тренировок, для которых есть тренировки. Можно брать не из SpeedModes а из списка тренировок
         foreach (var mode in SpeedModes)
         {
             var title = converter.Convert(mode, typeof(string), null, CultureInfo.CurrentCulture)?.ToString()
                         ?? mode.ToString();
-
+            
             ActivityTabs.Add(new ActivityFilterTabModel
             {
                 Mode = mode,
@@ -218,18 +219,16 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Выбор таба типа тренировки ("Все" или конкретный режим)
+    /// Обработчик выбора таба типа тренировки ("Все" или конкретный режим)
     /// </summary>
     [RelayCommand]
     private void SelectActivityTab(ActivityFilterTabModel? tab)
     {
         if (tab == null || SelectedActivityTab == tab) return;
 
-        foreach (var item in ActivityTabs)
-        {
-            item.IsSelected = item == tab;
-        }
+        SelectedActivityTab?.IsSelected = false;
 
+        tab.IsSelected = true;
         SelectedActivityTab = tab;
         ApplyFilterAndRefreshView();
     }
@@ -245,6 +244,9 @@ public partial class MainViewModel : ObservableObject
         UpdateCurrentStatisticCard();
     }
 
+    /// <summary>
+    /// Обработчик нажатия на блок со статистикой: устанавливает или снимает флаг развернутого состояния блока
+    /// </summary>
     [RelayCommand]
     private void ToggleStatisticsExpanded()
     {
@@ -275,10 +277,8 @@ public partial class MainViewModel : ObservableObject
         if (_loadedTracks.Count > 0)
             _logger.LogDebug("Из БД получены треки {@items}", _loadedTracks);
 
-        // Создаём карточки ОДИН РАЗ при загрузке из БД
-        _allTrainingCards = _loadedTracks
-            .Select(TrainingCardModel.FromTrack)
-            .ToList();
+        // кешируем карточки при загрузке из БД
+        _allTrainingCards = [.. _loadedTracks.Select(TrainingCardModel.FromTrack)];
 
         _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
         ApplyFilterAndRefreshView();
@@ -295,7 +295,7 @@ public partial class MainViewModel : ObservableObject
 
         Trainings = selectedMode == null
             ? _allTrainingCards
-            : _allTrainingCards.Where(c => c.TrainingType == selectedMode.Value).ToList();
+            : [.. _allTrainingCards.Where(c => c.TrainingType == selectedMode.Value)];
     }
 
     /// <summary>
@@ -308,7 +308,6 @@ public partial class MainViewModel : ObservableObject
         if (_statisticsService == null)
         {
             CurrentStatisticCard = null;
-            OnPropertyChanged(nameof(CollapsedStatisticsTitle));
             return;
         }
 
@@ -320,21 +319,6 @@ public partial class MainViewModel : ObservableObject
               ?? new WorkoutStatisticsModel(Array.Empty<Track>(), selectedMode.Value);
 
         CurrentStatisticCard = PeriodStatisticCardModel.FromModel(targetModel, IsMonthSelected);
-        OnPropertyChanged(nameof(CollapsedStatisticsTitle));
-    }
-
-    /// <summary>
-    /// Перестроение статистики при переключении режима
-    /// </summary>
-    private void RebuildPeriodStatistics()
-    {
-        PeriodStatistics.Clear();
-        if (_statisticsService == null) return;
-
-        foreach (var item in _statisticsService.WorkoutTypes!)
-        {
-            PeriodStatistics.Add(PeriodStatisticCardModel.FromModel(item, IsMonthSelected));
-        }
     }
 
     /// <summary>

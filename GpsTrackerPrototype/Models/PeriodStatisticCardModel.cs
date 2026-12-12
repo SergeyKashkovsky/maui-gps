@@ -38,7 +38,7 @@ public sealed class PeriodStatisticCardModel
     /// <returns></returns>
     public static PeriodStatisticCardModel FromModel(WorkoutStatisticsModel model, bool isMonthPeriod)
     {
-        // TODO: костыль для кратекости, должен быть Switch для типов тренировок
+        // TODO: костыль для краткости, должен быть Switch для типов тренировок
         var showPace = model is not CommonStatisticsService && model.SpeedMode == SpeedMode.Running;
 
         return new PeriodStatisticCardModel
