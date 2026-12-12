@@ -315,8 +315,8 @@ public partial class MainViewModel : ObservableObject
         // иначе ищем модель конкретного типа (или создаём пустую, если тренировок этого типа ещё нет)
         WorkoutStatisticsModel targetModel = selectedMode == null
             ? _statisticsService
-            : _statisticsService.WorkoutTypes.FirstOrDefault(x => x.SpeedMode == selectedMode.Value)
-              ?? new WorkoutStatisticsModel(Array.Empty<Track>(), selectedMode.Value);
+            : _statisticsService.WorkoutTypes?.FirstOrDefault(x => x.SpeedMode == selectedMode.Value)
+              ?? new WorkoutStatisticsModel([], selectedMode.Value);
 
         CurrentStatisticCard = PeriodStatisticCardModel.FromModel(targetModel, IsMonthSelected);
     }
