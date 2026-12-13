@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:GpsTrackerPrototype.ViewModels"
+             xmlns:localModels="clr-namespace:GpsTrackerPrototype.Models"
+             x:Class="GpsTrackerPrototype.Views.Controls.StatisticsHeaderView"
+             x:DataType="vm:MainViewModel">
+
+    <VerticalStackLayout Spacing="12" Margin="0,0,0,12">
+        <Label Text="Версия 1.0.1" FontSize="10" TextColor="Gray" />
+
+        <Label Text="Статистика тренировок" FontSize="24" FontAttributes="Bold" />
+
+        <!-- Табы: Неделя / Месяц -->
+        <Border StrokeThickness="1" Stroke="#E0E0E0" StrokeShape="RoundRectangle 10" Padding="4"
+                BackgroundColor="{AppThemeBinding Light=#F4F4F4, Dark=#2A2A2A}">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0,8">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsWeekSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#3D3D3D}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsWeekSelected}" Value="False">
+                            <Setter Property="BackgroundColor" Value="Transparent" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectWeekPeriodCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Неделя" HorizontalOptions="Center" VerticalOptions="Center" FontAttributes="Bold" />
+                </Border>
+
+                <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="0,8">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsMonthSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#3D3D3D}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsMonthSelected}" Value="False">
+                            <Setter Property="BackgroundColor" Value="Transparent" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SelectMonthPeriodCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Месяц" HorizontalOptions="Center" VerticalOptions="Center" FontAttributes="Bold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Горизонтальные табы типа тренировки -->
+        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ActivityTabs}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="localModels:ActivityFilterTabModel">
+                        <Border StrokeThickness="1" Stroke="#E0E0E0" StrokeShape="RoundRectangle 16" Padding="14,6">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#2B2B2B, Dark=#E0E0E0}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light=#2B2B2B, Dark=#E0E0E0}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F4F4F4, Dark=#2A2A2A}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding SelectActivityTabCommand, Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, x:DataType=vm:MainViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding Title}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light=White, Dark=#1C1C1C}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Сворачиваемый блок -->
+        <Border StrokeThickness="1" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="14">
+            <VerticalStackLayout Spacing="0">
+                <Grid ColumnDefinitions="*,Auto" Padding="0,2">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleStatisticsExpandedCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Text="{Binding CollapsedStatisticsTitle}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="▼" FontSize="12" TextColor="Gray" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsStatisticsExpanded}" Value="True">
+                                <Setter Property="Text" Value="▲" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding IsStatisticsExpanded}" Margin="0,12,0,0" Spacing="6">
+                    <Label Text="{Binding CurrentTimeText}" FontSize="14" />
+                    <Label Text="{Binding CurrentDistanceText}" FontSize="14" />
+                    <Label Text="{Binding CurrentSpeedOrPaceText}" FontSize="14" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <Label Text="Тренировки" FontSize="24" FontAttributes="Bold" Margin="0,8,0,0" />
+    </VerticalStackLayout>
+</ContentView>
