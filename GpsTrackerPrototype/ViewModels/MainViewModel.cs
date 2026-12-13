@@ -59,8 +59,17 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CurrentSpeedOrPaceText))]
     private PeriodStatisticCardModel? _currentStatisticCard;
 
+    /// <summary>
+    /// Текст для отображения общего времени тренировок для выбранного интервала в развернутом блоке статистики
+    /// </summary>
     public string CurrentTimeText => CurrentStatisticCard?.TimeText ?? "Время: 00:00:00 (0 мин.)";
+    /// <summary>
+    /// Текст для отображения общего пройденного пути в развернутом блоке статистики
+    /// </summary>
     public string CurrentDistanceText => CurrentStatisticCard?.DistanceText ?? "Расстояние: 0,00 км (0,000 км.)";
+    /// <summary>
+    /// Текст для отображения средней скорости или темпа запериод в развернутом блоке статистики
+    /// </summary>
     public string CurrentSpeedOrPaceText => CurrentStatisticCard?.SpeedOrPaceText ?? "Скорость: 0,00 км/ч (0,00 км/ч)";
 
     /// <summary>

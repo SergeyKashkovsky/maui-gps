@@ -11,7 +11,6 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/TrainingTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!--<conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay"/>-->
         </ResourceDictionary>
     </Application.Resources>
 </Application>

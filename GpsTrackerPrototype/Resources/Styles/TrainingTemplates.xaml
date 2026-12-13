@@ -6,6 +6,7 @@
                     xmlns:conv="clr-namespace:GpsTrackerPrototype.Converters">
 
     <conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay" />
+    <!--Разработать цветовую палитру для карточек тренировокб реализовать переключение цвета в зависимости от AppThemeBinding-->
     <!-- Шаблон 1: Ходьба -->
     <DataTemplate x:Key="DefaultTrainingTemplate" x:DataType="models:TrainingCardModel">
         <Border StrokeThickness="1" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="16" Margin="0,0,0,12">
