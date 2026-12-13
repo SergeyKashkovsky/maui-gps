@@ -36,4 +36,23 @@ public static class TextUtils
 
         return $"{count} {word}";
     }
+
+    /// <summary>
+    /// Формирует текст сравнения текущего и прошлого показаний за период (месяц или неделя).
+    /// </summary>
+    /// <param name="currentValue">Строка модуля разницы показанеий</param>
+    /// <param name="greather">Признак того, что в этом периоде значение больше, чем в прошлом</param>
+    /// <param name="unit">Единица измерения, например "мин", "км".</param>
+    /// <param name="isMonthPeriod">true — период месяц, false — неделя.</param>
+    public static string FormatPeriodComparison(
+        string currentValue,
+        bool greather,
+        string unit,
+        bool isMonthPeriod)
+    {
+        var direction = greather ? "больше" : "меньше";
+        var period = isMonthPeriod ? "в прошлом месяце" : "на прошлой неделе";
+
+        return $"На {currentValue} {unit} {direction}, чем {period}.";
+    }
 }

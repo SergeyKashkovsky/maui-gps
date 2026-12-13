@@ -36,9 +36,9 @@ public sealed class PeriodStatisticCardModel
     /// </summary>
     public string ShortStatisticsText { get; init;  } = string.Empty;
     /// <summary>
-    /// Короткий текст, описывающий разницу параметра времени тренировок с предыдущим периодом TODO: сделать в зависимости от настроек в профайле пользователя 
+    /// Короткий текст, описывающий разницу параметра времени тренировок с предыдущим периодом 
     /// </summary>
-    public string LastPeriodDifferenceText { get; init; } = string.Empty;
+    public string LastPeriodComparisonText { get; init; } = string.Empty;
     /// <summary>
     /// Создание данных для представления из модели тренировок определенного типа
     /// </summary>
@@ -59,7 +59,8 @@ public sealed class PeriodStatisticCardModel
             SpeedOrPaceText = showPace
                 ? (isMonthPeriod ? model.MonthPaceText : model.WeekPaceText)
                 : (isMonthPeriod ? model.MonthSpeedText : model.WeekSpeedText),
-            ShortStatisticsText = GenerateShortStatisticsText(model, isMonthPeriod)
+            ShortStatisticsText = GenerateShortStatisticsText(model, isMonthPeriod),
+            LastPeriodComparisonText = GenerateLastPeriodComparisonText(model, isMonthPeriod)
         };
     }
 
@@ -74,8 +75,22 @@ public sealed class PeriodStatisticCardModel
     /// <returns></returns>
     private static string GenerateShortStatisticsText(WorkoutStatisticsModel model, bool isMonthPeriod)
     {
-            return isMonthPeriod
-                ? $"{model.WorkoutsThatMonth.FormatTrainingsCount()} · {(int)model.TimeThatMonth.TotalHours:D2} ч {model.TimeThatMonth:mm} мин · {model.DistanceThatMonth / 1000.0:F1} км"
-                : $"{model.WorkoutsThatWeek.FormatTrainingsCount()} · {(int)model.TimeThatWeek.TotalHours:D2} ч {model.TimeThatWeek:mm} мин · {model.DistanceThatWeek / 1000.0:F1} км";
+        return isMonthPeriod
+            ? $"{model.WorkoutsThatMonth.FormatTrainingsCount()} · {(int)model.TimeThatMonth.TotalHours:D2} ч {model.TimeThatMonth:mm} мин · {model.DistanceThatMonth / 1000.0:F1} км"
+            : $"{model.WorkoutsThatWeek.FormatTrainingsCount()} · {(int)model.TimeThatWeek.TotalHours:D2} ч {model.TimeThatWeek:mm} мин · {model.DistanceThatWeek / 1000.0:F1} км";
+    }
+
+    /// <summary>
+    /// Формирование строки, показывающей разницу в показаниях тренировок за этот и предыдущий период TODO: сделать тип показания в зависимости от настроек в профайле пользователя
+    /// </summary>
+    /// <param name="model"></param>
+    /// <param name="isMonthPeriod"></param>
+    /// <returns></returns>
+    public static string GenerateLastPeriodComparisonText(WorkoutStatisticsModel model, bool isMonthPeriod)
+    {
+        var difference = isMonthPeriod
+            ? (int)Math.Round((model.TimeThatMonth - model.TimeLastMonth).TotalMinutes)
+            : (int)Math.Round((model.TimeThatWeek - model.TimeLastWeek).TotalMinutes);
+        return TextUtils.FormatPeriodComparison(Math.Abs(difference).ToString(), difference > 0, "мин.", isMonthPeriod);
     }
 }

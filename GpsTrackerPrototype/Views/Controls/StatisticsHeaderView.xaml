@@ -7,7 +7,7 @@
              x:DataType="vm:MainViewModel">
 
     <VerticalStackLayout Spacing="12" Margin="0,0,0,12">
-        <Label Text="Версия 1.0.1" FontSize="10" TextColor="Gray" />
+        <Label Text="Версия 1.0.2" FontSize="10" TextColor="Gray" />
 
         <Label Text="Статистика тренировок" FontSize="24" FontAttributes="Bold" />
 
@@ -84,7 +84,7 @@
         <Border StrokeThickness="1" Stroke="#E0E0E0" StrokeShape="RoundRectangle 12" Padding="14">
             <VerticalStackLayout Spacing="0">
                 <Label Text="{Binding CollapsedStatisticsTitle}" FontSize="16" FontAttributes="Bold" VerticalOptions="Center" />
-                <Label Text="Меньше чем за прошлый период" FontSize="12" TextColor="Gray" VerticalOptions="Center" />
+                <Label Text="{Binding CollapsedStatisticsComparsion}" FontSize="12" TextColor="Gray" VerticalOptions="Center" />
 
             </VerticalStackLayout>
         </Border>
