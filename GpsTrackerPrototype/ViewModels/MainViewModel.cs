@@ -135,7 +135,7 @@ public partial class MainViewModel : ObservableObject
     /// Текст в заголовке свёрнутого блока статистики (зависит от выбранного таба и периода)
     /// </summary>
     public string CollapsedStatisticsTitle =>
-        CurrentStatisticCard?.WorkoutsText ?? "Тренировки: 0 (0)";
+        CurrentStatisticCard?.ShortStatisticsText ?? "0 тренировок";
 
     /// <summary>
     /// Определяет, нужно ли показывать кнопку "Установить по умолчанию"
