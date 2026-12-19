@@ -12,7 +12,7 @@
         <Label Text="{Binding Status}" FontSize="18" FontAttributes="Bold"/>
         <Picker ItemsSource="{Binding SpeedModes}"
             SelectedItem="{Binding SelectedSpeedMode}"
-            ItemDisplayBinding="{Binding ., Converter={StaticResource SpeedModeToDisplay}}"
+            ItemDisplayBinding="{Binding ., Converter={StaticResource WorkoutTypeToDisplay}}"
             Title="Выберите режим"
             WidthRequest="200"/>
         <Label Text="{Binding CurrentSpeedKmHText}" FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center"/>

@@ -11,7 +11,7 @@ public class WorkoutStatisticsModel
     /// <summary>
     /// Режим (тип) тренировки, по которому фильтруется статистика
     /// </summary>
-    public SpeedMode SpeedMode { get; init; }
+    public WorkoutType SpeedMode { get; init; }
 
     /// <summary>
     /// Список тренировок, относящихся к выбранному режиму <see cref="SpeedMode"/>
@@ -208,7 +208,7 @@ public class WorkoutStatisticsModel
     /// <param name="workouts">Исходная коллекция всех тренировок</param>
     /// <param name="speedMode">Режим тренировки для фильтрации</param>
     /// <param name="now">Опорная дата и время для расчёта границ периодов (если не задано, используется <see cref="DateTime.Now"/>)</param>
-    public WorkoutStatisticsModel(IEnumerable<Track>? workouts, SpeedMode speedMode, DateTime? now = null)
+    public WorkoutStatisticsModel(IEnumerable<Track>? workouts, WorkoutType speedMode, DateTime? now = null)
     {
         SpeedMode = speedMode;
         Workouts = workouts?.Where(x => x.SpeedMode == SpeedMode)?.ToList();

@@ -4,7 +4,7 @@
             xmlns:vm="clr-namespace:GpsTrackerPrototype.ViewModels"
             x:Class="GpsTrackerPrototype.Views.TrainingPage"
             x:DataType="vm:TrainingViewModel"
-             Title="{Binding CurrentSpeedMode, Converter={StaticResource SpeedModeToDisplay}, StringFormat='Тренировка: {0}'}">
+             Title="{Binding CurrentWorkoutType, Converter={StaticResource WorkoutTypeToDisplay}, StringFormat='Тренировка: {0}'}">
 
     <Grid RowDefinitions="*,Auto">
 

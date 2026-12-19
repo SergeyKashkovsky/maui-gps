@@ -1,5 +1,6 @@
 ﻿
 using BurnOffTheFat.Common.Enums;
+using BurnOffTheFat.Common.Extensions;
 using BurnOffTheFat.Common.Interfaces;
 using BurnOffTheFat.Common.Models.Dto;
 using BurnOffTheFat.Common.Utils;
@@ -50,12 +51,12 @@ public class TrackRecordingCoordinator : IDisposable
     /// <param name="user"></param>
     /// <param name="trackTitle"></param>
     /// <returns></returns>
-    public async Task<bool> StartWorkoutAsync(UserProfile user, string trackTitle, SpeedMode speedMode)
+    public async Task<bool> StartWorkoutAsync(UserProfile user, string trackTitle, WorkoutType speedMode)
     {
         if (IsRecording) return false;
         _logger.LogDebug("Запуск тренировки {title} типа {mode}", trackTitle, speedMode);
         // 1. Применяем настройки из профиля пользователя к GPS-сервису
-        _gpsService.SpeedMode = speedMode;
+        _gpsService.SpeedMode = speedMode.ToSpeedMode();
 
         // 2. Запускаем запись GPS
         await _gpsService.StartListenAsync();

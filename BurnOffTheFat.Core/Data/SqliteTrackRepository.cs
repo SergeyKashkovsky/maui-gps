@@ -17,7 +17,7 @@ public class SqliteTrackRepository : ITrackRepository
         _contextFactory = contextFactory;
     }
     /// <inheritdoc/>
-    public async Task<Track> CreateTrackAsync(Guid userId, string title, SpeedMode speedMode)
+    public async Task<Track> CreateTrackAsync(Guid userId, string title, WorkoutType speedMode)
     {
         await using var db = await _contextFactory.CreateDbContextAsync();
         var track = new Track

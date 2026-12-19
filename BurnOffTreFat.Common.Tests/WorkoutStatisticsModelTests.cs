@@ -29,7 +29,7 @@ public class WorkoutStatisticsModelTests
         // --- Текущая неделя (и текущий месяц) ---
         new()
         {
-            SpeedMode = SpeedMode.Running,
+            SpeedMode = WorkoutType.Running,
             StartTime = new DateTime(2026, 10, 13, 10, 0, 0), // Вт 13 окт
             Duration = TimeSpan.FromMinutes(60),              // 1 час
             TotalDistanceMeters = 12000                       // 12 км (12 км/ч, темп 5' 00'')
@@ -38,14 +38,14 @@ public class WorkoutStatisticsModelTests
         // --- Прошлая неделя (но всё ещё текущий месяц) ---
         new()
         {
-            SpeedMode = SpeedMode.Running,
+            SpeedMode = WorkoutType.Running,
             StartTime = new DateTime(2026, 10, 8, 10, 0, 0),  // Чт 8 окт
             Duration = TimeSpan.FromMinutes(30),              // 30 мин
             TotalDistanceMeters = 5000                        // 5 км (10 км/ч, темп 6' 00'')
         },
         new ()
         {
-            SpeedMode = SpeedMode.Running,
+            SpeedMode = WorkoutType.Running,
             StartTime = new DateTime(2026, 10, 10, 10, 0, 0), // Сб 10 окт
             Duration = TimeSpan.FromMinutes(30),              // 30 мин
             TotalDistanceMeters = 5000                        // 5 км (10 км/ч)
@@ -56,7 +56,7 @@ public class WorkoutStatisticsModelTests
         // --- Прошлый месяц (Сентябрь 2026) ---
         new ()
         {
-            SpeedMode = SpeedMode.Running,
+            SpeedMode = WorkoutType.Running,
             StartTime = new DateTime(2026, 9, 20, 10, 0, 0),
             Duration = TimeSpan.FromMinutes(90),              // 1.5 часа
             TotalDistanceMeters = 15000                       // 15 км (10 км/ч, темп 6' 00'')
@@ -65,7 +65,7 @@ public class WorkoutStatisticsModelTests
         // --- Тренировка другого типа (должна быть проигнорирована) ---
         new ()
         {
-            SpeedMode = SpeedMode.Walking,
+            SpeedMode = WorkoutType.Walking,
             StartTime = new DateTime(2026, 10, 13, 12, 0, 0),
             Duration = TimeSpan.FromMinutes(100),
             TotalDistanceMeters = 50000
@@ -73,7 +73,7 @@ public class WorkoutStatisticsModelTests
     };
 
         // Act
-        var stats = new WorkoutStatisticsModel(tracks, SpeedMode.Running, referenceDate);
+        var stats = new WorkoutStatisticsModel(tracks, WorkoutType.Running, referenceDate);
 
         // Assert: проверка недельной статистики
         Assert.Multiple(() =>
@@ -101,7 +101,7 @@ public class WorkoutStatisticsModelTests
     [Test]
     public void ShouldHandleEmptyWorkoutsGracefully()
     {
-        var stats = new WorkoutStatisticsModel([], SpeedMode.Running);
+        var stats = new WorkoutStatisticsModel([], WorkoutType.Running);
 
         Assert.Multiple(() =>
         {
@@ -119,7 +119,7 @@ public class WorkoutStatisticsModelTests
     [Test]
     public void ShouldHandleNullWorkoutsGracefully()
     {
-        var stats = new WorkoutStatisticsModel(null, SpeedMode.Running);
+        var stats = new WorkoutStatisticsModel(null, WorkoutType.Running);
 
         Assert.Multiple(() =>
         {

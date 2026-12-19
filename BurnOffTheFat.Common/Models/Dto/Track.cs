@@ -49,7 +49,7 @@ public class Track
     /// <summary>
     /// Тип тренировки
     /// </summary>
-    public SpeedMode SpeedMode { get; set; }
+    public WorkoutType SpeedMode { get; set; }
 
     #region  Поля для будущей синхронизации с сервером
     /// <summary>

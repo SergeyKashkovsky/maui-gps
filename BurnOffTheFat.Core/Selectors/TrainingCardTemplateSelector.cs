@@ -36,10 +36,10 @@ public class TrainingCardTemplateSelector : DataTemplateSelector
         {
             return card.TrainingType switch
             {
-                SpeedMode.Walking => DefaultTemplate,
-                SpeedMode.Running => RunningTemplate,
-                SpeedMode.Cycling => CyclingTemplate,
-                SpeedMode.Motorized => MotoTemplate,
+                WorkoutType.Walking => DefaultTemplate,
+                WorkoutType.Running => RunningTemplate,
+                WorkoutType.Cycling => CyclingTemplate,
+                WorkoutType.Motorized => MotoTemplate,
                 _ => DefaultTemplate,
             };
         }

@@ -3,16 +3,15 @@ using BurnOffTheFat.Common.Utils;
 using BurnOffTheFat.Core.Events;
 using BurnOffTheFat.Core.Interfaces;
 using BurnOffTheFat.Core.Services;
-using BurnOffTheFat.Core.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace GpsTrackerPrototype.ViewModels;
 
 /// <summary>
-/// МОдель представления окна тренировки
+/// Модель представления окна тренировки
 /// </summary>
-[QueryProperty(nameof(CurrentSpeedMode), "SpeedMode")]
+[QueryProperty(nameof(CurrentWorkoutType), "WorkoutType")]
 public partial class TrainingViewModel : ObservableObject, IQueryAttributable, IDisposable
 {
     private readonly CurrentUserService _userService;
@@ -21,14 +20,12 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
     private IDispatcherTimer? _uiTimer;
     private DateTime _startTime;
 
-    
-    
     private TimeSpan _elapsedTimeSpan;
     /// <summary>
     /// Текущий режим тренировки
     /// </summary>
     [ObservableProperty]
-    private SpeedMode _currentSpeedMode;
+    private WorkoutType _currentWorkoutType;
 
     public TrainingViewModel(
         CurrentUserService userService,
@@ -48,9 +45,9 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
     /// </summary>
     public async void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (query.TryGetValue("SpeedMode", out var modeObj) && modeObj is SpeedMode mode)
+        if (query.TryGetValue("WorkoutType", out var modeObj) && modeObj is WorkoutType mode)
         {
-            CurrentSpeedMode = mode;
+            CurrentWorkoutType = mode;
         }
 
         await StartWorkoutSessionAsync();
@@ -67,7 +64,7 @@ public partial class TrainingViewModel : ObservableObject, IQueryAttributable, I
         var user = _userService.CurrentUser ?? await _userService.InitializeAsync();
 
         var title = $"Тренировка {DateTime.Now:dd.MM.yyyy HH:mm}"; //TODO: заменить, в зависимости от типа  тренировки
-        var started = await _coordinator.StartWorkoutAsync(user, title, CurrentSpeedMode);
+        var started = await _coordinator.StartWorkoutAsync(user, title, CurrentWorkoutType);
 
         if (!started)
         {
