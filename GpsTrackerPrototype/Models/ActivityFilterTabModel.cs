@@ -11,7 +11,7 @@ public partial class ActivityFilterTabModel : ObservableObject
     /// <summary>
     /// Фильтр по режиму (null означает "Все")
     /// </summary>
-    public SpeedMode? Mode { get; init; }
+    public WorkoutType? Mode { get; init; }
 
     /// <summary>
     /// Отображаемый текст таба

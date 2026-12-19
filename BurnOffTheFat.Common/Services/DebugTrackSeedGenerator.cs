@@ -29,7 +29,7 @@ public static class DebugTrackSeedGenerator
         var startOfCurrentMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
         var startOfLastMonth = startOfCurrentMonth.AddMonths(-1);
 
-        var allModes = Enum.GetValues<SpeedMode>();
+        var allModes = Enum.GetValues<WorkoutType>();
 
         foreach (var mode in allModes)
         {
@@ -70,15 +70,15 @@ public static class DebugTrackSeedGenerator
     /// <param name="startTime"></param>
     /// <param name="durationMinutes"></param>
     /// <returns></returns>
-    private static Track CreateTrack(Guid userId, SpeedMode mode, DateTime startTime, int durationMinutes)
+    private static Track CreateTrack(Guid userId, WorkoutType mode, DateTime startTime, int durationMinutes)
     {
         // Подбираем реалистичную среднюю скорость (км/ч) под каждый режим
         var baseSpeedKmh = mode switch
         {
-            SpeedMode.Walking => 5.4,
-            SpeedMode.Running => 10.5,
-            SpeedMode.Cycling => 22.0,
-            SpeedMode.Motorized => 55.0,
+            WorkoutType.Walking => 5.4,
+            WorkoutType.Running => 10.5,
+            WorkoutType.Cycling => 22.0,
+            WorkoutType.Motorized => 55.0,
             _ => 6.0
         };
 

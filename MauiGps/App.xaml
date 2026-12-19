@@ -10,7 +10,7 @@
                 <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay"/>
+            <conv:WorkoutTypeToDisplayConverter x:Key="WorkoutTypeToDisplay"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

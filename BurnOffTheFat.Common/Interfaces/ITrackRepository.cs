@@ -13,7 +13,7 @@ public interface ITrackRepository
     /// <param name="userId"></param>
     /// <param name="title"></param>
     /// <returns></returns>
-    Task<Track> CreateTrackAsync(Guid userId, string title, SpeedMode speedMode);
+    Task<Track> CreateTrackAsync(Guid userId, string title, WorkoutType speedMode);
     /// <summary>
     /// Создать существующий трек
     /// </summary>

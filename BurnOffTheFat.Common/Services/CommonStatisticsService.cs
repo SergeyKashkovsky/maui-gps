@@ -20,7 +20,7 @@ public class CommonStatisticsService : WorkoutStatisticsModel
     /// <param name="workouts"></param>
     /// <param name="speedMode">Предпочтительный тип тренировки для пользователя, который отображать в списке первым</param>
     /// <param name="now"></param>
-    public CommonStatisticsService(IEnumerable<Track>? workouts, SpeedMode speedMode, DateTime? now = null)
+    public CommonStatisticsService(IEnumerable<Track>? workouts, WorkoutType speedMode, DateTime? now = null)
         : base([], speedMode, now)
     {
         SpeedMode = speedMode;

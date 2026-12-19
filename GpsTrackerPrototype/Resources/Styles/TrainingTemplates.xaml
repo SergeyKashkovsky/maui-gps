@@ -5,7 +5,7 @@
                     xmlns:selectors="clr-namespace:BurnOffTheFat.Core.Selectors;assembly=BurnOffTheFat.Core"
                     xmlns:conv="clr-namespace:GpsTrackerPrototype.Converters">
 
-    <conv:SpeedModeToDisplayConverter x:Key="SpeedModeToDisplay" />
+    <conv:WorkoutTypeToDisplayConverter x:Key="WorkoutTypeToDisplay" />
     <!--Разработать цветовую палитру для карточек тренировокб реализовать переключение цвета в зависимости от AppThemeBinding-->
     <!-- Шаблон 1: Ходьба -->
     <DataTemplate x:Key="DefaultTrainingTemplate" x:DataType="models:TrainingCardModel">
@@ -13,7 +13,7 @@
             <VerticalStackLayout Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource SpeedModeToDisplay}}" TextColor="Gray" />
+                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource WorkoutTypeToDisplay}}" TextColor="Gray" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <VerticalStackLayout Grid.Column="0">
@@ -39,7 +39,7 @@
             <VerticalStackLayout Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource SpeedModeToDisplay}}" TextColor="#5C743B" FontAttributes="Bold" />
+                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource WorkoutTypeToDisplay}}" TextColor="#5C743B" FontAttributes="Bold" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <VerticalStackLayout Grid.Column="0">
@@ -61,7 +61,7 @@
             <VerticalStackLayout Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource SpeedModeToDisplay}}" TextColor="#512BD4" />
+                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource WorkoutTypeToDisplay}}" TextColor="#512BD4" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <VerticalStackLayout Grid.Column="0">
@@ -87,7 +87,7 @@
             <VerticalStackLayout Spacing="8">
                 <Grid ColumnDefinitions="*,Auto">
                     <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource SpeedModeToDisplay}}" TextColor="#AA5555" />
+                    <Label Grid.Column="1" Text="{Binding TrainingType, Converter={StaticResource WorkoutTypeToDisplay}}" TextColor="#AA5555" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
                     <VerticalStackLayout Grid.Column="0">

@@ -13,7 +13,7 @@ public sealed class PeriodStatisticCardModel
     /// <summary>
     /// Тип тренировки
     /// </summary>
-    public SpeedMode SpeedMode { get; init; }
+    public WorkoutType SpeedMode { get; init; }
     /// <summary>
     /// Количество тренировок
     /// </summary>
@@ -48,7 +48,7 @@ public sealed class PeriodStatisticCardModel
     public static PeriodStatisticCardModel FromModel(WorkoutStatisticsModel model, bool isMonthPeriod)
     {
         // TODO: костыль для краткости, должен быть Switch для типов тренировок
-        var showPace = model is not CommonStatisticsService && model.SpeedMode == SpeedMode.Running;
+        var showPace = model is not CommonStatisticsService && model.SpeedMode == WorkoutType.Running;
 
         return new PeriodStatisticCardModel
         {

@@ -12,7 +12,7 @@ public class TrainingCardModel
     /// <summary>
     /// Тип тренировки
     /// </summary>
-    public SpeedMode TrainingType { get; set; }
+    public WorkoutType TrainingType { get; set; }
     /// <summary>
     /// Заголовок
     /// </summary>

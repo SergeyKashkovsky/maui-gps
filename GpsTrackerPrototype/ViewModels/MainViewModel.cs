@@ -1,4 +1,5 @@
 ﻿using BurnOffTheFat.Common.Enums;
+using BurnOffTheFat.Common.Extensions;
 using BurnOffTheFat.Common.Interfaces;
 using BurnOffTheFat.Common.Models;
 using BurnOffTheFat.Common.Models.Dto;
@@ -74,8 +75,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Коллекция режимов тренировки для отображения в выпадающем списке
     /// </summary>
-    public IReadOnlyList<SpeedMode> SpeedModes { get; } =
-        Enum.GetValues<SpeedMode>();
+    public IReadOnlyList<WorkoutType> WorkoutTypes { get; } =
+        Enum.GetValues<WorkoutType>();
 
     /// <summary>
     /// Горизонтальный список табов фильтрации: "Все" + типы тренировок
@@ -109,7 +110,7 @@ public partial class MainViewModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSetDefaultModeVisible))]
-    private SpeedMode _selectedSpeedMode = SpeedMode.Walking;
+    private WorkoutType _selectedWorkoutType = WorkoutType.Walking;
 
     /// <summary>
     /// Выбран ли период "Месяц" (false — "Неделя", true — "Месяц")
@@ -147,7 +148,7 @@ public partial class MainViewModel : ObservableObject
     /// Определяет, нужно ли показывать кнопку "Установить по умолчанию"
     /// </summary>
     public bool IsSetDefaultModeVisible =>
-        CurrentProfile != null && SelectedSpeedMode != CurrentProfile.FastTrainingMode;
+        CurrentProfile != null && SelectedWorkoutType != CurrentProfile.FastTrainingMode;
 
     /// <summary>
     /// Инициализирует табы фильтрации: сначала "Все", затем все значения SpeedMode
@@ -170,7 +171,7 @@ public partial class MainViewModel : ObservableObject
         ActivityTabs.Add(allTab);
         SelectedActivityTab = allTab;
 
-        var converter = new SpeedModeToDisplayConverter();
+        var converter = new WorkoutTypeToDisplayConverter();
         
         foreach (var mode in speedModes)
         {
@@ -195,9 +196,9 @@ public partial class MainViewModel : ObservableObject
         if (CurrentProfile == null)
         {
             CurrentProfile = await _userService.InitializeAsync();
-            SelectedSpeedMode = CurrentProfile.FastTrainingMode;
-            OnPropertyChanged(nameof(SelectedSpeedMode));
-            _gpsService.SpeedMode = SelectedSpeedMode;
+            SelectedWorkoutType = CurrentProfile.FastTrainingMode;
+            OnPropertyChanged(nameof(SelectedWorkoutType));
+            _gpsService.SpeedMode = SelectedWorkoutType.ToSpeedMode();
 
             // Проверяем аварийный трек только при старте приложения
             var recoveredTrack = await _coordinator.RecoverUnfinishedTrackAsync(CurrentProfile.Id);
@@ -346,21 +347,21 @@ public partial class MainViewModel : ObservableObject
     /// <summary>
     /// Обработчик выбора режима скорости
     /// </summary>
-    partial void OnSelectedSpeedModeChanged(SpeedMode value)
+    partial void OnSelectedWorkoutTypeChanged(WorkoutType value)
     {
-        _gpsService.SpeedMode = value;
+        _gpsService.SpeedMode = value.ToSpeedMode();
     }
 
     /// <summary>
     /// Сохраняет выбранный режим как режим по умолчанию в профиле пользователя
     /// </summary>
     [RelayCommand]
-    private async Task SetDefaultSpeedModeAsync()
+    private async Task SetDefaultWorkoutTypeAsync()
     {
         if (CurrentProfile == null)
             return;
-        await _userService.UpdateFastTrainingModeAsync(SelectedSpeedMode);
-        CurrentProfile.FastTrainingMode = SelectedSpeedMode;
+        await _userService.UpdateFastTrainingModeAsync(SelectedWorkoutType);
+        CurrentProfile.FastTrainingMode = SelectedWorkoutType;
         OnPropertyChanged(nameof(IsSetDefaultModeVisible));
     }
 
@@ -376,7 +377,7 @@ public partial class MainViewModel : ObservableObject
         await Shell.Current.GoToAsync(nameof(Views.TrainingPage),
         new Dictionary<string, object>
         {
-            ["SpeedMode"] = SelectedSpeedMode
+            ["WorkoutType"] = SelectedWorkoutType
         });
     }
 }
