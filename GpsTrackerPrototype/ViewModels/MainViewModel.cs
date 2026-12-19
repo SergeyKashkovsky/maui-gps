@@ -45,14 +45,13 @@ public partial class MainViewModel : ObservableObject
         _gpsService = gpsService;
         _trackRepository = trackRepository;
         _logger = logger;
-
-        BuildActivityTabs();
     }
 
     /// <summary>
     /// Карточка подробной статистики для выбранного периода и таба активности
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CollapsedStatisticsComparsion))]
     [NotifyPropertyChangedFor(nameof(CollapsedStatisticsTitle))]
     [NotifyPropertyChangedFor(nameof(CurrentTimeText))]
     [NotifyPropertyChangedFor(nameof(CurrentDistanceText))]
@@ -118,6 +117,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWeekSelected))]
     [NotifyPropertyChangedFor(nameof(CollapsedStatisticsTitle))]
+    [NotifyPropertyChangedFor(nameof(CollapsedStatisticsComparsion))]
     private bool _isMonthSelected;
 
     /// <summary>
@@ -135,7 +135,13 @@ public partial class MainViewModel : ObservableObject
     /// Текст в заголовке свёрнутого блока статистики (зависит от выбранного таба и периода)
     /// </summary>
     public string CollapsedStatisticsTitle =>
-        CurrentStatisticCard?.WorkoutsText ?? "Тренировки: 0 (0)";
+        CurrentStatisticCard?.ShortStatisticsText ?? "0 тренировок";
+    /// <summary>
+    /// Текст под заголовком свёрнутого блока статистики (зависит от выбранного таба и периода)
+    /// </summary>
+    public string CollapsedStatisticsComparsion =>
+        CurrentStatisticCard?.LastPeriodComparisonText ?? "";
+
 
     /// <summary>
     /// Определяет, нужно ли показывать кнопку "Установить по умолчанию"
@@ -149,6 +155,10 @@ public partial class MainViewModel : ObservableObject
     private void BuildActivityTabs()
     {
         ActivityTabs.Clear();
+        if (_allTrainingCards.Count == 0) return;
+
+        var speedModes = _allTrainingCards.Select(x => x.TrainingType).Distinct();
+        if (speedModes.Count() < 2) return;
 
         var allTab = new ActivityFilterTabModel
         {
@@ -156,12 +166,13 @@ public partial class MainViewModel : ObservableObject
             Title = "Все",
             IsSelected = true
         };
+        
         ActivityTabs.Add(allTab);
         SelectedActivityTab = allTab;
 
         var converter = new SpeedModeToDisplayConverter();
-        //TODO: вставлять только те типы тренировок, для которых есть тренировки. Можно брать не из SpeedModes а из списка тренировок
-        foreach (var mode in SpeedModes)
+        
+        foreach (var mode in speedModes)
         {
             var title = converter.Convert(mode, typeof(string), null, CultureInfo.CurrentCulture)?.ToString()
                         ?? mode.ToString();
@@ -290,6 +301,8 @@ public partial class MainViewModel : ObservableObject
         _allTrainingCards = [.. _loadedTracks.Select(TrainingCardModel.FromTrack)];
 
         _statisticsService = new CommonStatisticsService(_loadedTracks, CurrentProfile.FastTrainingMode, now);
+        
+        BuildActivityTabs();
         ApplyFilterAndRefreshView();
     }
 
